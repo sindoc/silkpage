@@ -1,0 +1,180 @@
+.TH SILKPAGE-WORDPRESS 7 "2026-12-11" "silkpage 0.6.0" "SilkPage Conventions"
+.SH NAME
+silkpage-wordpress \- declaring a site's content model for WordPress, and where that code lives
+.SH DESCRIPTION
+SilkPage is the content engine: it decides how content is modelled and
+published.
+WordPress is one publishing target, next to the XSLT static build described in
+.BR silkpage (1).
+Content reaches WordPress in one of two ways:
+.TP
+.B Static
+A SilkPage build is copied under a sub-path of the site with
+.BR "singine wp publish " \fIDIR\fR " " \-\-path " " \fISUBPATH\fR .
+.TP
+.B Dynamic
+The site's editors write the content in WordPress.
+SilkPage then owns the
+.I content model
+(what kinds of content exist, which fields each has, how they are validated,
+translated and described to search engines), declared as configuration in the
+client's core plugin.
+.PP
+Running WordPress, deploying code into it and governance checks are not
+SilkPage's job.
+They belong to the execution engine; see
+.BR singine-wp (1).
+.SH THE CONTENT MODEL
+A client's core plugin declares its model in three files and nothing else.
+Changing the model means editing these files:
+.TP
+.I config/post-types.php
+Returns a list of
+.B PostType
+objects: name, URL slug, admin icon, labels, supported features, and whether
+it uses the block editor or a plain form.
+.TP
+.I config/taxonomies.php
+Returns a list of
+.B Taxonomy
+objects, shared across post types.
+.TP
+.I config/fields.php
+Returns a list of
+.BR FieldGroup s,
+one per meta box. Each group holds fields built with named constructors:
+.PP
+.nf
+.RS
+new FieldGroup(
+    id: 'procedure_cost',
+    title: __( 'Cost and booking', 'dociito-core' ),
+    postTypes: [ 'dociito_procedure' ],
+    context: 'side',
+    fields: [
+        Field::money( 'price_from', __( 'Price from', 'dociito-core' ) ),
+        Field::toggle( 'installments', __( 'Installments available', 'dociito-core' ) ),
+    ],
+),
+.RE
+.fi
+.PP
+The field types are
+.BR text ,
+.BR textarea ,
+.B number
+(with a unit),
+.BR money ,
+.BR url ,
+.B date
+(YYYY-MM-DD),
+.BR toggle ,
+.BR select ,
+.B relation
+(to another post type, one meta row per link),
+.B image
+(attachment ID) and
+.B faq
+(question and answer rows).
+.PP
+Each field is stored as protected post meta
+.BI _ client _ key
+and registered with WordPress together with its type, sanitizer and REST schema.
+The same rules then apply whatever writes the value: the editor, REST or WP-CLI.
+.PP
+A field marked
+.B \->internal()
+is admin-only: it is not exposed in REST, templates or block bindings.
+Use this for governance data such as patient consent.
+.SH PUBLISHING THE MODEL
+.TP
+.B Themes
+Block themes bind any public field with the
+.IB client /field
+block bindings source. PHP templates use the plugin's template tags (for
+example
+.BR dociito_get() " and " dociito_field() ).
+.TP
+.B Structured data
+The plugin prints schema.org JSON-LD for each post type that represents a
+real-world thing. Configuration (select keys) uses schema.org values directly,
+so no mapping table is needed.
+.TP
+.B Translations
+Strings are written in English and wrapped in
+.BR __() .
+.I languages/<domain>-<locale>.po
+is the source. The
+.I .mo
+and
+.I .l10n.php
+files are built from it:
+.PP
+.nf
+.RS
+singine wp cli i18n make-pot wp-content/plugins/<plugin> wp-content/<plugin>.pot --skip-js
+singine wp cli i18n make-mo  wp-content/plugins/<plugin>/languages
+singine wp cli i18n make-php wp-content/plugins/<plugin>/languages
+.RE
+.fi
+.SH WHERE CODE LIVES
+.TP
+.B silkpage \fR(this repository)\fR
+Conventions (this page), the static build, themes and templates shared across
+sites, and, when a second site needs them, the shared content-model classes
+.RB ( PostType ", " Taxonomy ", " Field ", " FieldType ", " FieldGroup ,
+the meta box renderer).
+They would live under
+.I wordpress/
+here and be copied into each client plugin under its own namespace, so that
+no installed site depends on SilkPage.
+Do not extract them before there is a second client.
+.TP
+.B singine
+Execution: the Docker stack,
+.BR "singine wp plugin" ,
+.BR "singine wp cli" ,
+and governance gates. See
+.BR singine-wp (1).
+.TP
+.B the client repository
+The deliverable, which the client owns once paid for:
+.PP
+.nf
+.RS
+<client>/
+|\-\- README.md
+|\-\- docs/                           proposal, decisions, content inventory
+\(ga\-\- wp\-content/
+    |\-\- plugins/<client>\-core/      content model (this page)
+    |   |\-\- <client>\-core.php
+    |   |\-\- config/                 post\-types.php taxonomies.php fields.php
+    |   |\-\- src/                    engine: Content/ Fields/ Admin/ Front/ ...
+    |   |\-\- assets/                 admin.css admin.js
+    |   \(ga\-\- languages/              <domain>\-fa_IR.po (+ built .mo, .l10n.php)
+    \(ga\-\- themes/<client>/            presentation only, no content model
+.RE
+.fi
+.PP
+Rule of thumb: if code would still be correct for another client, it belongs in
+SilkPage (content) or singine (execution). If it names this client's procedures,
+doctors or prices, it belongs in the client repository.
+.SH REFERENCE IMPLEMENTATION
+.B dociito-core
+(Dociito, a clinic in Shiraz) is the first plugin built this way: procedures,
+doctors and before/after cases; a medical-review field group on articles;
+MedicalProcedure, IndividualPhysician and FAQPage JSON-LD; a consent guard that
+keeps unconsented patient images unpublished; and a Persian translation.
+Its README documents every field.
+.SH EXAMPLES
+Deploy the plugin and inspect its model as TSV:
+.PP
+.nf
+.RS
+singine wp plugin ~/ws/dociito.com/wp-content/plugins/dociito-core \-\-activate
+singine wp cli dociito model | cut \-f1,3,5 | sort \-u
+.RE
+.fi
+.SH SEE ALSO
+.BR silkpage (1),
+.BR singine-wp (1)
