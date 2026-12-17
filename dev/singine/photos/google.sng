@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# dev/singine/photos/google.sng
+#:name        photos.google
+#:description Google Photos library: auth, fetch, silkpage render, concise terminal view
+#:version     0.1.0
+#:param       action  string  required  "auth|url|fetch|silkpage|concise"
+#:param       limit   int     optional  "Max photos to fetch for fetch/silkpage/concise (default: 50)"
+#:mcp         singine-google-photos
+#:mcp         singine-silkpage-photo
+
+set -euo pipefail
+
+_PYTHON=/usr/local/opt/python@3.14/bin/python3.14
+_GP_SRC="$HOME/ws/singine/main/singine/io.lutino.mcp/mcp-google-photos/src"
+_SP_SRC="$HOME/ws/singine/main/singine/io.lutino.mcp/mcp-silkpage-photo/src"
+_LIBRARY_JSON="$HOME/.singine/google-library.json"
+_SILKPAGE_DIR="$HOME/ws/silkpage/main/silkpage"
+_PENDING_OAUTH_URL="$HOME/.singine/pending-oauth-url.txt"
+
+action="${1:-status}"
+limit="${2:-50}"
+
+# ── Commands ───────────────────────────────────────────────────────────────────
+
+case "${action}" in
+
+  url)
+    if [[ -f "$_PENDING_OAUTH_URL" ]]; then
+      cat "$_PENDING_OAUTH_URL"
+    else
+      echo "No pending OAuth URL. Run: sng photos.google auth" >&2
+      exit 1
+    fi
+    ;;
+
+  auth)
+    echo "Checking Google Photos authentication…"
+    $_PYTHON - <<PYEOF
+import sys, json
+sys.path.insert(0, "$_GP_SRC")
+import server as _gp
+result = _gp.google_photos_auth_status()
+if result.get("ok"):
+    print("Authenticated. Token saved to:", result.get("token_path"))
+    print("Scopes:", ", ".join(result.get("scopes", [])))
+else:
+    print("Not authenticated:", result.get("error", "unknown error"))
+    for step in result.get("setup_steps", []):
+        print(" ", step)
+PYEOF
+    ;;
+
+  fetch)
+    echo "Fetching Google Photos library (limit: ${limit})…"
+    mkdir -p "$(dirname "$_LIBRARY_JSON")"
+    $_PYTHON - "${limit}" "$_LIBRARY_JSON" <<PYEOF
+import sys, json
+sys.path.insert(0, "$_GP_SRC")
+import server as _gp
+limit = int(sys.argv[1])
+out_path = sys.argv[2]
+print("  Listing albums…")
+albums_result = _gp.list_albums()
+if not albums_result.get("ok"):
+    print("Error listing albums:", albums_result.get("error"), file=sys.stderr)
+    sys.exit(1)
+albums = albums_result["albums"]
+print(f"  Found {len(albums)} albums.")
+print(f"  Searching recent photos (limit={limit})…")
+photos_result = _gp.search_photos(limit=limit)
+if not photos_result.get("ok"):
+    print("Error searching photos:", photos_result.get("error"), file=sys.stderr)
+    sys.exit(1)
+photos = photos_result["photos"]
+print(f"  Found {photos_result['returned']} photos.")
+library = {"albums": albums, "photos": photos}
+with open(out_path, "w", encoding="utf-8") as fh:
+    json.dump(library, fh, indent=2, ensure_ascii=False)
+print(f"Saved to: {out_path}")
+PYEOF
+    ;;
+
+  silkpage)
+    [[ -f "$_LIBRARY_JSON" ]] || {
+      echo "error: no library data at $_LIBRARY_JSON. Run first: sng photos.google fetch" >&2
+      exit 1
+    }
+    echo "Generating silkpage XML from library data…"
+    $_PYTHON - "$_LIBRARY_JSON" "$_SP_SRC" <<PYEOF
+import sys, json
+data = json.load(open(sys.argv[1]))
+sys.path.insert(0, sys.argv[2])
+import server as _sp
+result = _sp.google_library_to_silkpage(
+    albums=data.get("albums", []),
+    photos=data.get("photos", []),
+)
+if result.get("ok"):
+    print("XML written:", result["xml_path"])
+    print("Registered in layout.xml:", result["registered"])
+    print(f"Albums: {result['album_count']}  Photos: {result['photo_count']}")
+else:
+    print("Error:", result.get("error"), file=sys.stderr)
+    sys.exit(1)
+PYEOF
+    echo ""
+    echo "Building silkpage site…"
+    cd "$_SILKPAGE_DIR" && ./build.sh
+    echo ""
+    echo "HTML output: $_SILKPAGE_DIR/dist/website/"
+    ;;
+
+  concise)
+    [[ -f "$_LIBRARY_JSON" ]] || {
+      echo "error: no library data at $_LIBRARY_JSON. Run first: sng photos.google fetch" >&2
+      exit 1
+    }
+    $_PYTHON - "$_LIBRARY_JSON" <<'PYEOF'
+import json, sys
+
+data = json.load(open(sys.argv[1]))
+albums = data.get("albums", [])
+photos = data.get("photos", [])
+
+print(f"\nALBUMS ({len(albums)} total)")
+print(f"{'Title':<42} {'Photos':>8}")
+print("─" * 52)
+for a in sorted(albums, key=lambda x: (x.get("title") or "").lower()):
+    title = (a.get("title") or "(untitled)")[:42]
+    count = a.get("photo_count", 0)
+    print(f"{title:<42} {count:>8,}")
+
+print(f"\nRECENT PHOTOS ({len(photos)} shown)")
+print(f"{'Filename':<28} {'Date':<12} {'Camera'}")
+print("─" * 76)
+for p in photos:
+    fn = (p.get("filename") or "")[:28]
+    dt = (p.get("date_created") or "")[:10]
+    make = (p.get("camera_make") or "")
+    model = (p.get("camera_model") or "")
+    cam = f"{make} {model}".strip() or "—"
+    print(f"{fn:<28} {dt:<12} {cam}")
+print()
+PYEOF
+    ;;
+
+  *)
+    echo "usage: sng photos.google <auth|url|fetch|silkpage|concise> [limit]" >&2
+    echo ""
+    echo "  auth      Check/complete Google Photos OAuth2 (opens browser on first run)"
+    echo "  url       Print the pending OAuth URL → cat ~/.singine/pending-oauth-url.txt"
+    echo "  fetch N   Fetch albums + N recent photos → ~/.singine/google-library.json"
+    echo "  silkpage  Generate photos/google-library.xml and build full HTML site"
+    echo "  concise   Print albums + recent photos as compact text tables"
+    exit 1
+    ;;
+esac

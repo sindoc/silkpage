@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# dev/singine/photos/classify.sng
+#:name        photos.classify
+#:description Classify photos: enroll faces, run Gemma 3 vision analysis, generate silkpage XML
+#:version     0.1.0
+#:uses        photos.enroll
+#:param       action  string  required  "enroll|classify-batch|review|archive|status"
+#:param       dir     string  optional  "Photo directory to scan (for classify-batch)"
+#:param       name    string  optional  "Person name (for enroll)"
+#:entity      PhotoRecord
+#:attribute   photoId
+#:attribute   filename
+#:attribute   category
+#:attribute   action
+#:attribute   reason
+#:code-set    PhotoCategory
+#:code-set    PhotoAction
+#:reference   PhotoRecord
+#:mcp         singine-photo
+#:mcp         singine-silkpage-photo
+#:mcp         singine-scan
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LIB_DIR="$(cd "${SCRIPT_DIR}/../lib" && pwd 2>/dev/null || echo "${SCRIPT_DIR}")"
+[[ -f "${LIB_DIR}/runtime.sh" ]] && . "${LIB_DIR}/runtime.sh" || true
+
+action="${1:-status}"
+dir="${2:-${PHOTO_DIR:-${HOME}/Pictures}}"
+name="${2:-}"
+
+# ── Helpers ────────────────────────────────────────────────────────────────────
+
+_require_ollama() {
+  if ! command -v ollama &>/dev/null; then
+    echo "error: ollama not found. Install from https://ollama.ai then run: ollama pull gemma3:4b" >&2
+    exit 1
+  fi
+  if ! ollama list 2>/dev/null | grep -q "gemma3:4b"; then
+    echo "pulling gemma3:4b (≈3 GB, local inference only)…"
+    ollama pull gemma3:4b
+  fi
+}
+
+_mcp_photo() {
+  python3 "$(cd "${SCRIPT_DIR}/../../../../singine/io.lutino.mcp/mcp-photo/src" && pwd)/server.py" "$@"
+}
+
+_mcp_silkpage() {
+  python3 "$(cd "${SCRIPT_DIR}/../../../../singine/io.lutino.mcp/mcp-silkpage-photo/src" && pwd)/server.py" "$@"
+}
+
+# ── Commands ───────────────────────────────────────────────────────────────────
+
+case "${action}" in
+
+  enroll)
+    [[ -n "${name}" ]] || { echo "usage: sng photos.classify enroll <name>" >&2; exit 1; }
+    echo "Enrolling person: ${name}"
+    echo "Drag reference photos (3-10 clear face photos) into: ${HOME}/.singine/faces/${name}/"
+    mkdir -p "${HOME}/.singine/faces/${name}"
+    echo "Then re-run: singine photo enroll --name ${name} --refs <comma-separated-paths>"
+    ;;
+
+  classify-batch)
+    _require_ollama
+    [[ -d "${dir}" ]] || { echo "error: directory not found: ${dir}" >&2; exit 1; }
+    echo "Scanning ${dir} for photos…"
+    if command -v singine-photo-scan &>/dev/null; then
+      singine-photo-scan "${dir}" --output /tmp/singine-scan-manifest.ndjson
+      echo "Scan manifest: /tmp/singine-scan-manifest.ndjson"
+    else
+      echo "singine-photo-scan not built — run: cd rust && cargo build --release" >&2
+    fi
+    echo ""
+    echo "Classifying photos via singine-photo MCP server…"
+    echo "  (Gemma 3 4B via Ollama + DeepFace face recognition)"
+    echo ""
+    echo "To run classification, register the MCP servers and use:"
+    echo "  singine-photo/batch_classify + singine-silkpage-photo/batch_to_silkpage"
+    ;;
+
+  review)
+    PHOTOS_DIR="${HOME}/ws/silkpage/main/silkpage/www/silkpage.markupware.com/src/xml/en/photos"
+    review_count=$(grep -rl "FlagForReview" "${PHOTOS_DIR}" 2>/dev/null | wc -l | tr -d ' ')
+    echo "Photos flagged for review: ${review_count}"
+    if [[ "${review_count}" -gt 0 ]]; then
+      grep -rl "FlagForReview" "${PHOTOS_DIR}" | while read -r xml_file; do
+        photo_id=$(basename "${xml_file}" .xml)
+        reason=$(grep -o 'role="reason">[^<]*' "${xml_file}" | sed 's/role="reason">//')
+        echo "  ${photo_id}: ${reason}"
+      done
+    fi
+    ;;
+
+  archive)
+    PRIMARY="${ARCHIVE_PRIMARY:-${HOME}/Pictures/primary}"
+    SEPARATE="${ARCHIVE_SEPARATE:-${HOME}/Pictures/private-archive}"
+    SECONDARY="${ARCHIVE_SECONDARY:-${HOME}/Pictures/cold-archive}"
+    echo "Archive targets:"
+    echo "  Primary (keep):    ${PRIMARY}"
+    echo "  Separate (ex):     ${SEPARATE}"
+    echo "  Secondary (cold):  ${SECONDARY}"
+    echo ""
+    echo "Run with actual photo paths to move files. Unreviewed REVIEW items are skipped."
+    ;;
+
+  status)
+    echo "── singine photo classification status ──"
+    echo ""
+    echo "Face database: ${HOME}/.singine/faces/"
+    if [[ -d "${HOME}/.singine/faces" ]]; then
+      echo "Enrolled people:"
+      for d in "${HOME}/.singine/faces"/*/; do
+        [[ -d "${d}" ]] || continue
+        count=$(ls "${d}" 2>/dev/null | wc -l | tr -d ' ')
+        echo "  $(basename "${d}"): ${count} reference photos"
+      done
+    else
+      echo "  (no faces enrolled yet)"
+    fi
+    echo ""
+    PHOTOS_DIR="${HOME}/ws/silkpage/main/silkpage/www/silkpage.markupware.com/src/xml/en/photos"
+    if [[ -d "${PHOTOS_DIR}" ]]; then
+      total=$(find "${PHOTOS_DIR}" -name "*.xml" | wc -l | tr -d ' ')
+      keep=$(grep -rl "KeepPrimary" "${PHOTOS_DIR}" 2>/dev/null | wc -l | tr -d ' ')
+      sep=$(grep -rl "ArchiveSeparate" "${PHOTOS_DIR}" 2>/dev/null | wc -l | tr -d ' ')
+      sec=$(grep -rl "ArchiveSecondary" "${PHOTOS_DIR}" 2>/dev/null | wc -l | tr -d ' ')
+      rev=$(grep -rl "FlagForReview" "${PHOTOS_DIR}" 2>/dev/null | wc -l | tr -d ' ')
+      echo "Classified photos: ${total}"
+      echo "  KEEP:    ${keep}"
+      echo "  ARCH_SEP ${sep}"
+      echo "  ARCH_SEC ${sec}"
+      echo "  REVIEW:  ${rev}"
+    else
+      echo "No photos classified yet. Run: sng photos.classify classify-batch <dir>"
+    fi
+    ;;
+
+  *)
+    echo "usage: sng photos.classify <enroll|classify-batch|review|archive|status> [args]" >&2
+    exit 1
+    ;;
+esac
