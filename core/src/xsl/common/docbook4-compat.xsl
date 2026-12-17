@@ -15,6 +15,8 @@
   covered; everything else continues to use whatever template exists upstream.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                xmlns:db="http://docbook.org/ns/docbook"
+                exclude-result-prefixes="db"
                 version="1.0">
 
 <!-- ======================================================================
@@ -42,7 +44,7 @@
   </div>
 </xsl:template>
 
-<xsl:template match="section/title">
+<xsl:template match="section/title | section/db:title">
   <h2>
     <xsl:if test="@id">
       <xsl:attribute name="id"><xsl:value-of select="@id"/></xsl:attribute>
@@ -61,7 +63,7 @@
   </div>
 </xsl:template>
 
-<xsl:template match="sidebar/title">
+<xsl:template match="sidebar/title | sidebar/db:title">
   <h3 class="sidebar-title"><xsl:apply-templates/></h3>
 </xsl:template>
 
@@ -332,6 +334,34 @@
     <xsl:text>See also: </xsl:text>
     <xsl:apply-templates/>
   </p>
+</xsl:template>
+
+<!-- ======================================================================
+     Links between pages: olink/@targetdoc is the id of a page in autolayout.xml
+     ====================================================================== -->
+
+<xsl:template match="olink[@targetdoc] | db:olink[@targetdoc]" priority="1">
+  <xsl:variable name="id" select="@targetdoc"/>
+  <xsl:variable name="target" select="$autolayout//*[@page and @id = $id][1]"/>
+  <xsl:if test="not($target)">
+    <xsl:message terminate="yes">olink: layout.xml has no page with the id "<xsl:value-of select="$id"/>"</xsl:message>
+  </xsl:if>
+  <a class="olink">
+    <xsl:attribute name="href">
+      <xsl:call-template name="root-rel-path"/>
+      <xsl:value-of select="concat($target/@dir, $filename-prefix, $target/@filename)"/>
+    </xsl:attribute>
+    <xsl:apply-templates/>
+    <xsl:if test="not(node())"><xsl:value-of select="$target/title"/></xsl:if>
+  </a>
+</xsl:template>
+
+<xsl:template match="subtitle">
+  <p class="subtitle"><xsl:apply-templates/></p>
+</xsl:template>
+
+<xsl:template match="orgname">
+  <span class="orgname"><xsl:apply-templates/></span>
 </xsl:template>
 
 </xsl:stylesheet>

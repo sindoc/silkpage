@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook"
+         xmlns:xlink="http://www.w3.org/1999/xlink"
+         id="dev-home">
+  <head>
+    <title>Singine Governance — Dev</title>
+    <summary>Data &amp; AI Governance knowledge hub. PeriodCode C12. Assessed 2026-06-18.</summary>
+    <keywords>data governance, AI governance, BCBS 239, DQ dimensions, KHCal, Singine, SilkPage</keywords>
+  </head>
+
+  <db:para>
+    This is the development site for the <db:emphasis role="bold">Singine</db:emphasis> Data &amp; AI
+    Governance knowledge hub. It publishes the work from PeriodCode <db:emphasis>C12</db:emphasis>
+    (Subscriber Import) as structured XML pages with empirical data, taxonomy, and BCBS 239 compliance
+    assertions. Content is sourced from <db:code>~/ws/ai/pages/</db:code> (Logseq graph) and
+    <db:code>~/ws/today/assessment-2026-06-18.md</db:code>.
+  </db:para>
+
+  <db:variablelist>
+    <db:title>Topics</db:title>
+    <db:varlistentry>
+      <db:term>
+        <db:olink targetdoc="daig-topic">Data &amp; AI Governance</db:olink>
+      </db:term>
+      <db:listitem>
+        <db:para>
+          Umbrella topic: 11 DQ dimensions, BCBS 239 (14 principles), Three-Clock Model, KHCal,
+          Jurisdictions (BIS → IR2008 Belgium → KBC Brussels → C12), Taxonomy, and Singine × SilkPage
+          pipeline.
+        </db:para>
+      </db:listitem>
+    </db:varlistentry>
+  </db:variablelist>
+
+  <db:para>
+    Assessment date: <db:emphasis>2026-06-18</db:emphasis> / 29 Khordad 1405 / ~3 Muharram 1448 AH /
+    JDN 2461210. BCBS 239 compliance: <db:emphasis role="bold">PARTIAL</db:emphasis>.
+    Overall DQ: MEDIUM (2 LOW / 1 LOW-MEDIUM / 8 MEDIUM).
+  </db:para>
+
+</webpage>

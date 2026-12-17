@@ -34,6 +34,7 @@
   <p:option name="source"      required="true"/>  <!-- abs path: index.xml -->
   <p:option name="stylesheet"  required="true"/>  <!-- abs path: silkpage/main.xsl -->
   <p:option name="output-root" required="true"/>  <!-- abs path: dist/website/ dir -->
+  <p:option name="glossary"    required="true"/>  <!-- abs path: glossary.xml, for acronyms -->
 
   <!-- Phase 1a: Load layout.xml -->
 
@@ -53,11 +54,17 @@
     <p:input port="parameters"><p:empty/></p:input>
   </p:xslt>
 
+  <!-- The DocBook Website DTD gave tocentry a tocskip of 0 by default. Nothing
+       here reads that DTD, and the navigation templates test for the value. -->
+  <p:add-attribute name="autolayout-defaults" match="tocentry[not(@tocskip)]"
+                   attribute-name="tocskip" attribute-value="0"/>
+
+
   <!-- Phase 1c: Write autolayout.xml to disk -->
 
   <p:store name="store-autolayout" indent="true">
     <p:input port="source">
-      <p:pipe step="generate-autolayout" port="result"/>
+      <p:pipe step="autolayout-defaults" port="result"/>
     </p:input>
     <p:with-option name="href" select="concat('file://', $autolayout)"/>
   </p:store>
@@ -85,6 +92,7 @@
         ' ', $stylesheet,
         ' autolayout-file=file://', $autolayout,
         ' output-root=', $output-root,
+        ' acronyms.database.document=file://', $glossary,
         ' nav.graphics=0',
         ' chunker.output.encoding=UTF-8')"/>
   </p:exec>
