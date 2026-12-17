@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="links">
+  <head>
+    <title>Links</title>
+    <titleabbrev>Links</titleabbrev>
+    <summary>A tables link by alias, a label, a link to Group/Inner/Leaf and one to Nowhere.</summary>
+  </head>
+  <db:para>A <db:olink targetdoc="table">tables</db:olink> link by alias, a <db:olink targetdoc="table">label</db:olink>, a link to <db:olink targetdoc="group.inner.leaf">Group/Inner/Leaf</db:olink> and one to <db:phrase role="missing-page">Nowhere</db:phrase>.</db:para>
+  <db:para>Tags: <db:olink targetdoc="table" role="tag">Table</db:olink>, <db:olink targetdoc="group" role="tag">Group</db:olink> and <db:phrase role="tag">unwritten</db:phrase>, but not C#sharp or #1.</db:para>
+</webpage>

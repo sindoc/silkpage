@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" id="inline">
+  <head>
+    <title>Inline</title>
+    <titleabbrev>Inline</titleabbrev>
+    <summary>Bold with code, italic, also italic, snake_case_name and 2 * 3 * 4.</summary>
+  </head>
+  <db:para><db:emphasis role="strong">Bold with <db:literal>code</db:literal></db:emphasis>, <db:emphasis>italic</db:emphasis>, <db:emphasis>also italic</db:emphasis>, snake_case_name and 2 * 3 * 4.</db:para>
+  <db:para><db:link xlink:href="https://example.org/a_(b)">A site</db:link> and <db:link xlink:href="https://example.org/c">https://example.org/c</db:link>, then mail <db:link xlink:href="mailto:a@example.org">me</db:link>.</db:para>
+  <db:para>[This is refused](javascript:alert(1)) &amp; &lt;b&gt;this is text&lt;/b&gt;.</db:para>
+  <db:blockquote>
+    <db:para>A quotation.</db:para>
+  </db:blockquote>
+</webpage>

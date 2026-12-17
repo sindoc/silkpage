@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="placeholder">
+  <head>
+    <title>Placeholder</title>
+    <titleabbrev>Placeholder</titleabbrev>
+  </head>
+  <sidebar>
+    <db:variablelist role="page-facts">
+      <db:varlistentry role="type">
+        <db:term>Type</db:term>
+        <db:listitem>
+          <db:para><db:olink targetdoc="facts">Facts</db:olink></db:para>
+        </db:listitem>
+      </db:varlistentry>
+    </db:variablelist>
+  </sidebar>
+</webpage>

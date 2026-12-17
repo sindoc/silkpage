@@ -1,0 +1,1 @@
+- `Inner` is a namespace without a page of its own.

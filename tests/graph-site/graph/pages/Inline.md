@@ -1,0 +1,4 @@
+- **Bold with `code`**, *italic*, _also italic_, snake_case_name and 2 * 3 * 4.
+- [A site](https://example.org/a_(b)) and https://example.org/c, then mail [me](mailto:a@example.org).
+- [This is refused](javascript:alert(1)) & <b>this is text</b>.
+- > A quotation.

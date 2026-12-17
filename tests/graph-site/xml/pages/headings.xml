@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="headings">
+  <head>
+    <title>Headings</title>
+    <titleabbrev>Headings</titleabbrev>
+  </head>
+  <db:section xml:id="chosen-id">
+    <db:title>Opens a section</db:title>
+    <db:para>A block under a heading is the section's text.</db:para>
+    <db:section xml:id="opens-a-section-inside-it">
+      <db:title>Opens a section inside it</db:title>
+      <db:para>Deeper text.</db:para>
+      <db:para>This block has no parent heading, but it follows one, so it stays with it.</db:para>
+    </db:section>
+  </db:section>
+  <db:section xml:id="opens-a-section">
+    <db:title>Opens a section</db:title>
+    <db:para>The second of two equal headings gets its own address.</db:para>
+  </db:section>
+  <db:section xml:id="nothing-below">
+    <db:title>Nothing below</db:title>
+    <db:para />
+  </db:section>
+</webpage>

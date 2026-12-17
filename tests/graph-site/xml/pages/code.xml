@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="code">
+  <head>
+    <title>Code</title>
+    <titleabbrev>Code</titleabbrev>
+    <summary>Code keeps its indentation and is never read as Logseq markup:</summary>
+  </head>
+  <db:para>Code keeps its indentation and is never read as Logseq markup:</db:para>
+  <db:programlisting language="yaml">steps:
+  - name: "[[Not a link]]"
+    key:: **not bold**</db:programlisting>
+  <db:programlisting>&lt;plain&gt; &amp; simple</db:programlisting>
+</webpage>

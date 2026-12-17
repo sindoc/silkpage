@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="definitions">
+  <head>
+    <title>Definitions</title>
+    <titleabbrev>Definitions</titleabbrev>
+  </head>
+  <db:variablelist>
+    <db:varlistentry>
+      <db:term>ID</db:term>
+      <db:listitem>
+        <db:para><db:literal>DEF-1</db:literal></db:para>
+      </db:listitem>
+    </db:varlistentry>
+    <db:varlistentry>
+      <db:term>Status</db:term>
+      <db:listitem>
+        <db:para>an example</db:para>
+      </db:listitem>
+    </db:varlistentry>
+  </db:variablelist>
+  <db:section xml:id="a-run-of-terms">
+    <db:title>A run of terms</db:title>
+    <db:variablelist>
+      <db:varlistentry>
+        <db:term>Node</db:term>
+        <db:listitem>
+          <db:para>a page</db:para>
+        </db:listitem>
+      </db:varlistentry>
+      <db:varlistentry>
+        <db:term>Edge</db:term>
+        <db:listitem>
+          <db:para>a link</db:para>
+          <db:itemizedlist>
+            <db:listitem>
+              <db:para>with a direction</db:para>
+            </db:listitem>
+          </db:itemizedlist>
+        </db:listitem>
+      </db:varlistentry>
+      <db:varlistentry>
+        <db:term><db:olink targetdoc="table">Table</db:olink></db:term>
+        <db:listitem>
+          <db:para>rows and columns</db:para>
+        </db:listitem>
+      </db:varlistentry>
+    </db:variablelist>
+  </db:section>
+  <db:section xml:id="not-all-of-them-are-terms">
+    <db:title>Not all of them are terms</db:title>
+    <db:itemizedlist>
+      <db:listitem>
+        <db:para><db:emphasis role="strong">Node</db:emphasis> — a page</db:para>
+      </db:listitem>
+      <db:listitem>
+        <db:para>a plain item</db:para>
+      </db:listitem>
+    </db:itemizedlist>
+  </db:section>
+</webpage>

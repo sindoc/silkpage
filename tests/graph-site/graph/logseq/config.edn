@@ -1,0 +1,5 @@
+{:meta/version 1
+ ;; :default-home {:page "Secret"}
+ :default-home {:page "Start"}
+ :publishing/all-pages-public? true
+ :favorites ["Group" "Table" "Not a page"]}

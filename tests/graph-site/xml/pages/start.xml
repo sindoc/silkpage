@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="start">
+  <head>
+    <title>Start</title>
+    <titleabbrev>Start</titleabbrev>
+    <summary>This graph has one page for each thing a Logseq page can hold.</summary>
+  </head>
+  <db:para>This graph has one page for each thing a Logseq page can hold.</db:para>
+  <db:section xml:id="what-to-read">
+    <db:title>What to read</db:title>
+    <db:simplelist>
+      <db:member><db:olink targetdoc="headings">Headings</db:olink></db:member>
+      <db:member><db:olink targetdoc="lists">Lists</db:olink></db:member>
+      <db:member><db:olink targetdoc="definitions">Definitions</db:olink></db:member>
+      <db:member><db:olink targetdoc="بهار-نو">بهار نو</db:olink></db:member>
+    </db:simplelist>
+  </db:section>
+</webpage>
