@@ -14,9 +14,10 @@
   xmlns:schema="http://schema.org/"
   xmlns:foaf="http://xmlns.com/foaf/0.1/"
   xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+  xmlns:dcterms="http://purl.org/dc/terms/"
   xmlns:sg="https://ontology.lutino.io/singine/1.0/"
   xmlns:collibra="https://ontology.lutino.io/collibra/1.0/"
-  exclude-result-prefixes="schema foaf skos sg collibra"
+  exclude-result-prefixes="schema foaf skos dcterms sg collibra"
 >
 
 <xsl:output
@@ -261,12 +262,13 @@
     </table>
 
     <!-- Education + Certs | Languages + Profiles -->
-    <div class="two-col" style="margin-top:6mm">
+    <div class="two-col" style="margin-top:5mm;grid-template-columns:8fr 5fr">
       <div>
         <h2>Education</h2>
         <xsl:apply-templates select="education/institution"/>
-
-        <h2 style="margin-top:5mm">Certifications</h2>
+      </div>
+      <div>
+        <h2>Certifications</h2>
         <ul style="padding-left:0;list-style:none">
           <xsl:for-each select="certifications/cert">
             <li style="font-size:8.5pt;padding:2px 0">
@@ -280,9 +282,8 @@
             </li>
           </xsl:for-each>
         </ul>
-      </div>
-      <div>
-        <h2>Languages</h2>
+
+        <h2 style="margin-top:5mm">Languages</h2>
         <p style="font-size:9pt">
           <xsl:for-each select="person/schema:knowsLanguage">
             <xsl:value-of select="."/>
@@ -292,7 +293,7 @@
         </p>
 
         <h2 style="margin-top:5mm">Profiles &amp; Communities</h2>
-        <ul style="padding-left:0;list-style:none">
+        <ul style="padding-left:0;list-style:none;columns:2">
           <xsl:for-each select="person/foaf:account">
             <li style="font-size:8pt;padding:1px 0">
               <xsl:attribute name="data-service"><xsl:value-of select="@service"/></xsl:attribute>
@@ -418,6 +419,28 @@
     <td><code><xsl:value-of select="stack"/></code></td>
     <td><xsl:value-of select="description"/></td>
   </tr>
+</xsl:template>
+
+<!-- ── Institution ────────────────────────────────────────────────────── -->
+<xsl:template match="institution">
+  <div style="margin-bottom:1mm" data-relationship="{relationship}">
+    <p style="margin:0"><strong><a href="{@foaf:homepage}" style="color:inherit;text-decoration:none"><xsl:value-of select="@schema:name"/></a></strong></p>
+    <p style="margin:0;font-size:8pt;line-height:1.3;color:#3a3a5c">
+      <xsl:if test="programme">
+        <xsl:value-of select="concat(programme, ' · ', start, ' – ', end, ' · ')"/>
+      </xsl:if>
+      <xsl:value-of select="@schema:address"/>
+      <xsl:if test="not(programme)"><xsl:value-of select="concat(' · ', @dcterms:description)"/></xsl:if>
+    </p>
+    <xsl:if test="courses/course">
+      <p style="margin:1mm 0 0;font-size:7.5pt;line-height:1.35">
+        <xsl:for-each select="courses/course">
+          <xsl:value-of select="."/>
+          <xsl:if test="position() != last()"> · </xsl:if>
+        </xsl:for-each>
+      </p>
+    </xsl:if>
+  </div>
 </xsl:template>
 
 </xsl:stylesheet>
