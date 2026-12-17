@@ -1,0 +1,459 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SilkPage Template: singine-bcbs239-notebook.xml
+  ─────────────────────────────────────────────────────────────────────────────
+  Purpose : Transform Singine's bcbs239-dq-assessment.ipynb notebook output
+            (singine-bcbs239-notebook-output.xml) into:
+              1. DocBook report section   → publishable narrative
+              2. SKOS concept scheme      → machine-readable concepts
+              3. DCAT catalogue entry     → data asset registration
+              4. Calendar grid            → KHCal visual (Gregorian / Jalali / Hijri)
+
+  Consumed by:
+    - singine   : executes Cell 15 of bcbs239-dq-assessment.ipynb
+                  which writes singine-bcbs239-notebook-output.xml → TODAY_DIR
+    - silkpage  : build.sh picks up this template and applies it via Saxon/XSLT
+
+  Input:  ~/ws/today/singine-bcbs239-notebook-output.xml
+  Output: build artefacts (HTML / PDF / SKOS / TTL) per www/ build pipeline
+
+  Namespaces match rdf_ontology.py Namespace class exactly.
+  ─────────────────────────────────────────────────────────────────────────────
+-->
+<xsl:stylesheet version="2.0"
+  xmlns:xsl       ="http://www.w3.org/1999/XSL/Transform"
+  xmlns:xs        ="http://www.w3.org/2001/XMLSchema"
+  xmlns:singine   ="http://singine.io/ontology#"
+  xmlns:skos      ="http://www.w3.org/2004/02/skos/core#"
+  xmlns:dcat      ="http://www.w3.org/ns/dcat#"
+  xmlns:prov      ="http://www.w3.org/ns/prov#"
+  xmlns:time      ="http://www.w3.org/2006/time#"
+  xmlns:odrl      ="http://www.w3.org/ns/odrl/2/"
+  xmlns:bcbs239   ="https://www.bis.org/publ/bcbs239#"
+  xmlns:ir2008    ="http://ir2008.be/engineering#"
+  xmlns:db        ="http://docbook.org/ns/docbook"
+  exclude-result-prefixes="xs">
+
+  <xsl:output method="xml" indent="yes" encoding="UTF-8"/>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       PARAMETERS — overridden by Singine Cell 15 output or build.sh
+       ══════════════════════════════════════════════════════════════════════ -->
+  <xsl:param name="generated"   select="'2026-06-18'"/>
+  <xsl:param name="jdn"         select="'2461210'"/>
+  <xsl:param name="period"      select="'C12'"/>
+  <xsl:param name="jalali"      select="'29 Khordad 1405'"/>
+  <xsl:param name="hijri"       select="'~3 Muharram 1448'"/>
+  <xsl:param name="mode"        select="'docbook'"/><!-- docbook | skos | dcat | calendar -->
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       ROOT DISPATCH — route to output mode
+       ══════════════════════════════════════════════════════════════════════ -->
+  <xsl:template match="/">
+    <xsl:choose>
+      <xsl:when test="$mode = 'skos'">
+        <xsl:call-template name="emit-skos"/>
+      </xsl:when>
+      <xsl:when test="$mode = 'dcat'">
+        <xsl:call-template name="emit-dcat"/>
+      </xsl:when>
+      <xsl:when test="$mode = 'calendar'">
+        <xsl:call-template name="emit-calendar"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="emit-docbook"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       MODE: docbook — publishable narrative report
+       ══════════════════════════════════════════════════════════════════════ -->
+  <xsl:template name="emit-docbook">
+    <db:section xmlns:db="http://docbook.org/ns/docbook">
+      <db:title>
+        <xsl:text>BCBS 239 DQ Assessment — </xsl:text>
+        <xsl:value-of select="$generated"/>
+        <xsl:text> / </xsl:text>
+        <xsl:value-of select="$jalali"/>
+        <xsl:text> / </xsl:text>
+        <xsl:value-of select="$hijri"/>
+      </db:title>
+
+      <db:info>
+        <db:date><xsl:value-of select="$generated"/></db:date>
+        <db:producedby>Singine × SilkPage (bcbs239-dq-assessment.ipynb)</db:producedby>
+        <db:bibliomisc role="jdn"><xsl:value-of select="$jdn"/></db:bibliomisc>
+        <db:bibliomisc role="period"><xsl:value-of select="$period"/></db:bibliomisc>
+        <db:bibliomisc role="framework">BCBS 239 — BIS, 2013-01-07</db:bibliomisc>
+      </db:info>
+
+      <!-- META PACKAGE -->
+      <db:section>
+        <db:title>Package: meta (Governance State)</db:title>
+        <db:para>
+          Slow-clock objects (weeks–months). Maps to BCBS 239 Principles P1 (Governance)
+          and P2 (Data Architecture).
+        </db:para>
+        <db:table frame="all">
+          <db:title>Governance Documents — <xsl:value-of select="$generated"/></db:title>
+          <db:tgroup cols="4">
+            <db:thead>
+              <db:row>
+                <db:entry>Document</db:entry>
+                <db:entry>Staleness (days)</db:entry>
+                <db:entry>Credibility</db:entry>
+                <db:entry>BCBS 239</db:entry>
+              </db:row>
+            </db:thead>
+            <db:tbody>
+              <xsl:for-each select="//meta-package/skos:ConceptScheme/skos:Concept">
+                <db:row>
+                  <db:entry><xsl:value-of select="skos:prefLabel"/></db:entry>
+                  <db:entry><xsl:value-of select="singine:staleness-days"/></db:entry>
+                  <db:entry>
+                    <xsl:attribute name="role">
+                      <xsl:choose>
+                        <xsl:when test="singine:credibility = 'HIGH'">high</xsl:when>
+                        <xsl:when test="singine:credibility = 'LOW'">low</xsl:when>
+                        <xsl:when test="singine:credibility = 'MISSING'">critical</xsl:when>
+                        <xsl:otherwise>medium</xsl:otherwise>
+                      </xsl:choose>
+                    </xsl:attribute>
+                    <xsl:value-of select="singine:credibility"/>
+                  </db:entry>
+                  <db:entry>
+                    <xsl:for-each select="bcbs239:principle">
+                      <xsl:value-of select="."/>
+                      <xsl:if test="position() != last()">, </xsl:if>
+                    </xsl:for-each>
+                  </db:entry>
+                </db:row>
+              </xsl:for-each>
+            </db:tbody>
+          </db:tgroup>
+        </db:table>
+      </db:section>
+
+      <!-- CONTENT PACKAGE -->
+      <db:section>
+        <db:title>Package: content (Repository Health)</db:title>
+        <db:para>
+          Fast-clock objects (hours–days). Maps to BCBS 239 P3 (Accuracy and Integrity),
+          P4 (Completeness), P7 (Accuracy).
+        </db:para>
+        <db:table frame="all">
+          <db:title>Git Repositories — <xsl:value-of select="$generated"/></db:title>
+          <db:tgroup cols="4">
+            <db:thead>
+              <db:row>
+                <db:entry>Repo</db:entry>
+                <db:entry>Branch</db:entry>
+                <db:entry>Clean</db:entry>
+                <db:entry>BCBS 239 Risk</db:entry>
+              </db:row>
+            </db:thead>
+            <db:tbody>
+              <xsl:for-each select="//content-package/dcat:Catalog/dcat:Dataset">
+                <db:row>
+                  <db:entry><xsl:value-of select="dcat:identifier"/></db:entry>
+                  <db:entry><xsl:value-of select="singine:branch"/></db:entry>
+                  <db:entry><xsl:value-of select="singine:clean"/></db:entry>
+                  <db:entry>
+                    <xsl:for-each select="bcbs239:risk">
+                      <xsl:value-of select="."/>
+                      <xsl:if test="position() != last()">; </xsl:if>
+                    </xsl:for-each>
+                  </db:entry>
+                </db:row>
+              </xsl:for-each>
+            </db:tbody>
+          </db:tgroup>
+        </db:table>
+      </db:section>
+
+      <!-- TIME PACKAGE -->
+      <db:section>
+        <db:title>Package: time (Calendar State)</db:title>
+        <db:para>
+          Organizational-clock objects. Time IS the object.
+          Maps to BCBS 239 P5 (Timeliness) and P10 (Frequency).
+        </db:para>
+        <xsl:for-each select="//time-package/time:Instant">
+          <db:variablelist>
+            <db:varlistentry>
+              <db:term>Gregorian date</db:term>
+              <db:listitem><db:para><xsl:value-of select="time:inXSDDate"/></db:para></db:listitem>
+            </db:varlistentry>
+            <db:varlistentry>
+              <db:term>Julian Day Number</db:term>
+              <db:listitem><db:para><xsl:value-of select="singine:jdn"/></db:para></db:listitem>
+            </db:varlistentry>
+            <db:varlistentry>
+              <db:term>Jalali (Solar Hijri)</db:term>
+              <db:listitem>
+                <db:para>
+                  <xsl:value-of select="singine:jalali"/> —
+                  <xsl:value-of select="singine:jalali-season"/>
+                </db:para>
+              </db:listitem>
+            </db:varlistentry>
+            <db:varlistentry>
+              <db:term>Hijri Qamari (Lunar)</db:term>
+              <db:listitem>
+                <db:para>
+                  <xsl:value-of select="singine:hijri"/> —
+                  <xsl:value-of select="singine:hijri-quarter"/>
+                </db:para>
+              </db:listitem>
+            </db:varlistentry>
+            <db:varlistentry>
+              <db:term>Days to Summer Solstice</db:term>
+              <db:listitem><db:para><xsl:value-of select="singine:days-to-solstice"/></db:para></db:listitem>
+            </db:varlistentry>
+            <db:varlistentry>
+              <db:term>Days to Jalali Tabestan</db:term>
+              <db:listitem><db:para><xsl:value-of select="singine:days-to-tabestan"/></db:para></db:listitem>
+            </db:varlistentry>
+            <db:varlistentry>
+              <db:term>Organizational Period</db:term>
+              <db:listitem><db:para><xsl:value-of select="singine:period"/> — no end date defined</db:para></db:listitem>
+            </db:varlistentry>
+          </db:variablelist>
+        </xsl:for-each>
+      </db:section>
+
+      <!-- DQ ASSESSMENT -->
+      <db:section>
+        <db:title>11 DQ Dimensions × BCBS 239</db:title>
+        <db:table frame="all">
+          <db:title>Data Quality Assessment — <xsl:value-of select="$generated"/></db:title>
+          <db:tgroup cols="4">
+            <db:thead>
+              <db:row>
+                <db:entry>ID</db:entry>
+                <db:entry>Dimension</db:entry>
+                <db:entry>Score</db:entry>
+                <db:entry>BCBS 239</db:entry>
+              </db:row>
+            </db:thead>
+            <db:tbody>
+              <xsl:for-each select="//dq-assessment/dimension">
+                <db:row>
+                  <xsl:attribute name="role">
+                    <xsl:choose>
+                      <xsl:when test="score = 'LOW' or score = 'MISSING'">breach</xsl:when>
+                      <xsl:when test="score = 'LOW-MEDIUM'">due</xsl:when>
+                      <xsl:otherwise>ok</xsl:otherwise>
+                    </xsl:choose>
+                  </xsl:attribute>
+                  <db:entry><xsl:value-of select="@id"/></db:entry>
+                  <db:entry><xsl:value-of select="name"/></db:entry>
+                  <db:entry><xsl:value-of select="score"/></db:entry>
+                  <db:entry>
+                    <xsl:for-each select="bcbs239:principle">
+                      <xsl:value-of select="."/>
+                      <xsl:if test="position() != last()">, </xsl:if>
+                    </xsl:for-each>
+                  </db:entry>
+                </db:row>
+              </xsl:for-each>
+            </db:tbody>
+          </db:tgroup>
+        </db:table>
+      </db:section>
+
+      <!-- ODRL OBLIGATIONS -->
+      <db:section>
+        <db:title>Open BCBS 239 Obligations</db:title>
+        <db:itemizedlist>
+          <xsl:for-each select="//odrl:Agreement/odrl:Duty">
+            <db:listitem>
+              <db:para>
+                <db:emphasis role="bold"><xsl:value-of select="odrl:action"/></db:emphasis>
+                <xsl:text> [</xsl:text>
+                <xsl:value-of select="odrl:status"/>
+                <xsl:text>] — </xsl:text>
+                <xsl:value-of select="odrl:description"/>
+                <xsl:text> (due: </xsl:text>
+                <xsl:value-of select="odrl:constraint/odrl:rightOperand"/>
+                <xsl:text>)</xsl:text>
+              </db:para>
+            </db:listitem>
+          </xsl:for-each>
+        </db:itemizedlist>
+      </db:section>
+
+    </db:section>
+  </xsl:template>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       MODE: skos — concept scheme for Collibra / knowledge graph import
+       ══════════════════════════════════════════════════════════════════════ -->
+  <xsl:template name="emit-skos">
+    <rdf:RDF
+      xmlns:rdf  ="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+      xmlns:skos ="http://www.w3.org/2004/02/skos/core#"
+      xmlns:dct  ="http://purl.org/dc/terms/"
+      xmlns:singine="http://singine.io/ontology#"
+      xmlns:bcbs239="https://www.bis.org/publ/bcbs239#">
+
+      <!-- Top-level concept scheme: three packages -->
+      <skos:ConceptScheme rdf:about="http://singine.io/ontology#notebook/bcbs239-c12">
+        <skos:prefLabel xml:lang="en">Singine C12 BCBS 239 Notebook</skos:prefLabel>
+        <skos:prefLabel xml:lang="fa">دفترچه C12 سینجین — BCBS239</skos:prefLabel>
+        <skos:prefLabel xml:lang="ar">دفتر C12 سينجين — BCBS239</skos:prefLabel>
+        <dct:created><xsl:value-of select="$generated"/></dct:created>
+        <dct:description xml:lang="en">
+          Three-package notebook summarising workspace DQ health, calendar state, and
+          BCBS 239 compliance obligations for period C12.
+        </dct:description>
+        <singine:jdn><xsl:value-of select="$jdn"/></singine:jdn>
+        <singine:period><xsl:value-of select="$period"/></singine:period>
+      </skos:ConceptScheme>
+
+      <!-- META package concepts (governance docs) -->
+      <xsl:for-each select="//meta-package/skos:ConceptScheme/skos:Concept">
+        <skos:Concept rdf:about="{@rdf:about}">
+          <skos:inScheme rdf:resource="http://singine.io/ontology#notebook/bcbs239-c12"/>
+          <skos:topConceptOf rdf:resource="http://singine.io/ontology#notebook/meta"/>
+          <skos:prefLabel xml:lang="en"><xsl:value-of select="skos:prefLabel"/></skos:prefLabel>
+          <singine:credibility><xsl:value-of select="singine:credibility"/></singine:credibility>
+          <xsl:if test="singine:staleness-days">
+            <singine:staleness-days rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">
+              <xsl:value-of select="singine:staleness-days"/>
+            </singine:staleness-days>
+          </xsl:if>
+          <xsl:for-each select="bcbs239:principle">
+            <bcbs239:principle><xsl:value-of select="."/></bcbs239:principle>
+          </xsl:for-each>
+        </skos:Concept>
+      </xsl:for-each>
+
+      <!-- TIME package concepts (calendar days as time concepts) -->
+      <skos:Concept rdf:about="http://singine.io/ontology#day/{$generated}">
+        <skos:inScheme rdf:resource="http://singine.io/ontology#notebook/bcbs239-c12"/>
+        <skos:topConceptOf rdf:resource="http://singine.io/ontology#notebook/time"/>
+        <skos:prefLabel xml:lang="en">
+          <xsl:value-of select="$generated"/> (JDN <xsl:value-of select="$jdn"/>)
+        </skos:prefLabel>
+        <skos:prefLabel xml:lang="fa"><xsl:value-of select="$jalali"/></skos:prefLabel>
+        <skos:prefLabel xml:lang="ar"><xsl:value-of select="$hijri"/></skos:prefLabel>
+        <skos:altLabel xml:lang="en">
+          Gregorian Late Spring / Jalali Bahar (بهار) / Hijri Q1 Muharram 1448
+        </skos:altLabel>
+        <singine:period><xsl:value-of select="$period"/></singine:period>
+      </skos:Concept>
+
+      <!-- DQ dimensions as concepts -->
+      <xsl:for-each select="//dq-assessment/dimension">
+        <skos:Concept rdf:about="http://singine.io/ontology#dq/{@id}">
+          <skos:inScheme rdf:resource="http://singine.io/ontology#notebook/bcbs239-c12"/>
+          <skos:prefLabel xml:lang="en"><xsl:value-of select="name"/></skos:prefLabel>
+          <singine:score><xsl:value-of select="score"/></singine:score>
+          <singine:status><xsl:value-of select="status"/></singine:status>
+          <xsl:for-each select="bcbs239:principle">
+            <skos:related rdf:resource="https://www.bis.org/publ/bcbs239#{.}"/>
+          </xsl:for-each>
+        </skos:Concept>
+      </xsl:for-each>
+
+    </rdf:RDF>
+  </xsl:template>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       MODE: dcat — dataset catalogue entry for Collibra asset import
+       ══════════════════════════════════════════════════════════════════════ -->
+  <xsl:template name="emit-dcat">
+    <rdf:RDF
+      xmlns:rdf  ="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+      xmlns:dcat ="http://www.w3.org/ns/dcat#"
+      xmlns:dct  ="http://purl.org/dc/terms/"
+      xmlns:prov ="http://www.w3.org/ns/prov#"
+      xmlns:singine="http://singine.io/ontology#">
+
+      <dcat:Catalog rdf:about="http://singine.io/ontology#catalog/c12-{$generated}">
+        <dct:title>Singine C12 Workspace Catalogue — <xsl:value-of select="$generated"/></dct:title>
+        <dct:issued><xsl:value-of select="$generated"/></dct:issued>
+        <dct:publisher rdf:resource="http://singine.io/"/>
+        <singine:period><xsl:value-of select="$period"/></singine:period>
+
+        <xsl:for-each select="//content-package/dcat:Catalog/dcat:Dataset">
+          <dcat:dataset rdf:resource="{@rdf:about}"/>
+        </xsl:for-each>
+      </dcat:Catalog>
+
+      <xsl:for-each select="//content-package/dcat:Catalog/dcat:Dataset">
+        <dcat:Dataset rdf:about="{@rdf:about}">
+          <dct:identifier><xsl:value-of select="dcat:identifier"/></dct:identifier>
+          <singine:branch><xsl:value-of select="singine:branch"/></singine:branch>
+          <singine:clean><xsl:value-of select="singine:clean"/></singine:clean>
+          <singine:credibility><xsl:value-of select="singine:credibility"/></singine:credibility>
+          <prov:wasGeneratedBy>
+            <prov:Activity>
+              <prov:endedAtTime><xsl:value-of select="prov:wasGeneratedBy/prov:generatedAtTime"/></prov:endedAtTime>
+            </prov:Activity>
+          </prov:wasGeneratedBy>
+        </dcat:Dataset>
+      </xsl:for-each>
+
+    </rdf:RDF>
+  </xsl:template>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       MODE: calendar — KHCal three-system visual (plain text grid)
+       ══════════════════════════════════════════════════════════════════════ -->
+  <xsl:template name="emit-calendar">
+    <calendar generated="{$generated}" jdn="{$jdn}" period="{$period}">
+
+      <header>
+        <xsl:text>KHCal — </xsl:text>
+        <xsl:value-of select="$generated"/>
+        <xsl:text> / </xsl:text>
+        <xsl:value-of select="$jalali"/>
+        <xsl:text> / </xsl:text>
+        <xsl:value-of select="$hijri"/>
+        <xsl:text>  [JDN </xsl:text>
+        <xsl:value-of select="$jdn"/>
+        <xsl:text>]</xsl:text>
+      </header>
+
+      <xsl:for-each select="//time-package/time:Instant">
+        <gregorian-season>
+          <name>Late Spring</name>
+          <name-fa>بهار دیر</name-fa>
+          <name-ar>أواخر الربيع</name-ar>
+          <days-to-summer><xsl:value-of select="singine:days-to-solstice"/></days-to-summer>
+          <solstice>2026-06-21</solstice>
+        </gregorian-season>
+
+        <jalali-season>
+          <name>Bahar</name>
+          <name-fa>بهار</name-fa>
+          <current-month>Khordad (خرداد)</current-month>
+          <day-in-month>29</day-in-month>
+          <days-to-tabestan><xsl:value-of select="singine:days-to-tabestan"/></days-to-tabestan>
+          <next-season>Tabestan (تابستان)</next-season>
+          <next-season-starts>1 Tir 1405 = 2026-06-22</next-season-starts>
+        </jalali-season>
+
+        <hijri-qamari-quarter>
+          <quarter>Q1</quarter>
+          <name-ar>أول العام</name-ar>
+          <name-en>Beginning of Year</name-en>
+          <month>Muharram (محرم)</month>
+          <day-in-month>~3</day-in-month>
+          <note>Sacred month. Islamic New Year 1448 AH. Ashura in ~7 days.</note>
+        </hijri-qamari-quarter>
+
+        <organizational-period>
+          <code><xsl:value-of select="singine:period"/></code>
+          <description>Subscriber Import — no end date defined</description>
+          <risk>P5 Timeliness / P10 Frequency obligations at risk without milestone</risk>
+        </organizational-period>
+      </xsl:for-each>
+
+    </calendar>
+  </xsl:template>
+
+</xsl:stylesheet>
