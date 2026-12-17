@@ -79,6 +79,7 @@
           command="java"
           result-is-xml="false"
           wrap-result-lines="true"
+          failure-threshold="0"
           cx:depends-on="store-autolayout">
     <p:input port="source"><p:empty/></p:input>
     <p:with-option name="args" select="concat(
