@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="certificates">
+  <head>
+    <title>Certificates</title>
+    <summary>One root certificate vouches for every party that sends messages.</summary>
+  </head>
+  <db:section>
+    <db:title>The root</db:title>
+    <db:para>The Decision Hub Root lasts ten years and you trust it once. It can vouch only for this machine (localhost and 127.0.0.1), so it can never stand in for a website.</db:para>
+    <db:para>Its private key is in <db:filename>~/.singine/governance/tls/root.key</db:filename>, readable by you alone. Whoever holds that file can issue parties: keep it out of shared folders and repositories.</db:para>
+    <db:programlisting>singine cert root</db:programlisting>
+  </db:section>
+  <db:section>
+    <db:title>Parties</db:title>
+    <db:para>Each party has one certificate, named <db:literal>https://singine.local/party/NAME</db:literal> (a name, not an address), for both its connections and its signatures. It lasts a year. <db:command>singine up</db:command> renews the ones of singine and silkpage; issue the others again yourself.</db:para>
+    <db:programlisting>singine cert issue mule --url http://127.0.0.1:8460/inbox
+singine cert list
+singine cert revoke mule</db:programlisting>
+    <db:para>A party other than singine and silkpage also gets <db:filename>keystore.p12</db:filename>, <db:filename>truststore.p12</db:filename> and their <db:filename>password</db:filename>, the formats Mule and Camel use.</db:para>
+  </db:section>
+</webpage>

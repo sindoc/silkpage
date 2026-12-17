@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="home">
+  <head>
+    <title>Topics</title>
+    <summary>What has a mandate now, what is waiting for one, and what was done.</summary>
+  </head>
+  <?hub topics?>
+  <?hub results?>
+</webpage>

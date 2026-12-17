@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="messages">
+  <head>
+    <title>Message standard</title>
+    <summary>One message for singine, SilkPage, Mule, Camel and Python: attributes, one payload, two signatures.</summary>
+  </head>
+  <db:section>
+    <db:title>The envelope</db:title>
+    <db:para>A message is a CloudEvents 1.0 event in JSON, sent by HTTP POST as <db:literal>application/cloudevents+json</db:literal>. Every attribute is text.</db:para>
+    <db:variablelist>
+      <db:varlistentry><db:term>id, source</db:term><db:listitem><db:para>Together they identify the message. Receiving the same one twice has no effect, so a sender may always try again.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>recipient</db:term><db:listitem><db:para>The party it is for. Others refuse it.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>type</db:term><db:listitem><db:para><db:literal>io.lutino.decision.requested</db:literal> asks for a decision; <db:literal>io.lutino.decision.made</db:literal> gives one. Other types are kept and shown.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>subject</db:term><db:listitem><db:para>The id of the topic it belongs to. The topic must be live when the message is written.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>correlationid</db:term><db:listitem><db:para>Optional: the id of the message this one answers, or that it belongs with.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>collibraasset</db:term><db:listitem><db:para>Optional: the Collibra asset the message is about.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>time, datacontenttype, specversion</db:term><db:listitem><db:para>When it was written (UTC), the media type of the payload, and <db:literal>1.0</db:literal>.</db:para></db:listitem></db:varlistentry>
+    </db:variablelist>
+  </db:section>
+  <db:section>
+    <db:title>The payload</db:title>
+    <db:para>One payload of any media type; a whole message may take 10 MB. XML and other UTF-8 text goes in <db:literal>data</db:literal> as a string; everything else, JSON included, goes in <db:literal>data_base64</db:literal>. The receiver gets back exactly the bytes that were sent. To send several files, send several messages with one <db:literal>correlationid</db:literal>.</db:para>
+  </db:section>
+  <db:section>
+    <db:title>The two signatures</db:title>
+    <db:para>Both are compact JWS (RFC 7515) with ES256 and the signer's certificate in <db:literal>x5c</db:literal>, which the Decision Hub root must have issued.</db:para>
+    <db:variablelist>
+      <db:varlistentry><db:term>watermark</db:term><db:listitem><db:para>Signed by singine. It states the topic, its mandate and strength, and the authority: <db:literal>singine</db:literal>, or <db:literal>collibra</db:literal> with the asset's name, type, domain and status as Collibra gave them at that moment. It is bound to the id, source, subject and payload digest, so it cannot be moved to another message.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>proof</db:term><db:listitem><db:para>Signed by the sender. It holds a copy of every other attribute, the watermark included, as <db:literal>event</db:literal>, and the payload's SHA-256 as <db:literal>digest</db:literal>. A receiver compares both with what arrived.</db:para></db:listitem></db:varlistentry>
+    </db:variablelist>
+    <db:para>The signatures are in the message, not the connection, so it can pass through a broker or a file and still be checked.</db:para>
+  </db:section>
+  <db:section>
+    <db:title>In Mule, Camel and Python</db:title>
+    <db:informaltable>
+      <db:thead><db:row><db:entry>Message</db:entry><db:entry>Mule 4</db:entry><db:entry>Camel</db:entry><db:entry>Python</db:entry></db:row></db:thead>
+      <db:tbody>
+        <db:row><db:entry>Attributes</db:entry><db:entry>variable hub</db:entry><db:entry>headers Hub-*</db:entry><db:entry>message[name]</db:entry></db:row>
+        <db:row><db:entry>Payload</db:entry><db:entry>payload</db:entry><db:entry>body</db:entry><db:entry>payload(message)</db:entry></db:row>
+        <db:row><db:entry>datacontenttype</db:entry><db:entry>vars.hub.datacontenttype</db:entry><db:entry>Content-Type header</db:entry><db:entry>message["datacontenttype"]</db:entry></db:row>
+        <db:row><db:entry>correlationid</db:entry><db:entry>vars.hub.correlationid</db:entry><db:entry>Hub-correlationid header</db:entry><db:entry>message["correlationid"]</db:entry></db:row>
+      </db:tbody>
+    </db:informaltable>
+    <db:para>The Java class for Mule and Camel, and an example of each, are in singine under <db:filename>examples/messages</db:filename>. The JSON Schema is <db:filename>schema/message/message.schema.json</db:filename>.</db:para>
+  </db:section>
+  <db:section>
+    <db:title>Commands and API</db:title>
+    <db:para>The commands are the same for both programs; write <db:command>singine</db:command> in place of <db:command>silkpage</db:command> for the other side.</db:para>
+    <db:programlisting>silkpage message send --to singine --topic TOPIC-ID request.xml
+silkpage message list
+silkpage message read KEY --data > request.xml
+silkpage message retry</db:programlisting>
+    <db:variablelist>
+      <db:varlistentry><db:term>POST /inbox</db:term><db:listitem><db:para>Deliver a message. Answers 201 with its key, or 403 with the reason.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>GET /inbox, /inbox/KEY</db:term><db:listitem><db:para>List or read, as JSON. SilkPage answers with a page unless you send <db:literal>Accept: application/json</db:literal>.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>POST /outbox</db:term><db:listitem><db:para>Write, sign and send: <db:literal>to</db:literal>, <db:literal>topic</db:literal>, <db:literal>type</db:literal>, <db:literal>contenttype</db:literal>, and <db:literal>data</db:literal> or <db:literal>data_base64</db:literal>. On singine it needs singine's own certificate; on SilkPage, the header <db:literal>Authorization: Bearer</db:literal> with the token in <db:filename>~/.silkpage/token</db:filename>.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>POST /watermarks</db:term><db:listitem><db:para>singine only: a party asks for the watermark of a message it is writing.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>POST /address</db:term><db:listitem><db:para>singine only: a party says where its inbox is, and gets what singine had waiting for it.</db:para></db:listitem></db:varlistentry>
+    </db:variablelist>
+  </db:section>
+</webpage>

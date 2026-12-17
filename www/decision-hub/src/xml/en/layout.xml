@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- Decision Hub. `silkpage serve` reads this file for the navigation and the
+     pages. <?hub topics|results|inbox|documents?> in a page marks where it
+     puts live data; a static build leaves those places empty. -->
+<layout>
+  <config param="title" value="Decision Hub"/>
+
+  <copyright>
+    <year>2026</year>
+    <holder role="https://lutino.io/">Sina K. Heshmati</holder>
+  </copyright>
+
+  <toc page="index.xml" filename="index.html">
+    <tocentry page="inbox.xml" dir="inbox" filename="index.html"/>
+    <tocentry page="documents.xml" dir="documents" filename="index.html"/>
+    <tocentry page="docs/messages.xml" dir="messages" filename="index.html"/>
+    <tocentry page="docs/certificates.xml" dir="certificates" filename="index.html"/>
+  </toc>
+</layout>
