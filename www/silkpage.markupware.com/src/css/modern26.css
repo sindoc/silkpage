@@ -1,0 +1,21 @@
+/* silkpage.markupware.com on top of the modern26 theme */
+
+/* team: portraits beside the text */
+.team section { position: relative; min-height: 10.5rem; border-top: 4px solid var(--hue); padding: 1.25rem 0 1rem 8.75rem; }
+.team section::before { position: absolute; left: 0; top: 1.5rem; }
+.team #she::before { content: url(../img/she.png); }
+.team #jhe::before { content: url(../img/jhe.png); }
+.team h2 { margin-top: 0; }
+.team .subtitle { color: var(--soft); }
+
+/* the project's details are for machines here; the page shows its description */
+:is(.core, .docs, .templates) #maincontent .doap :is(h2, .homepage, .license, .created, .updated, .maker) { display: none; }
+
+/* search: the field and its button in one line */
+.search #searchForm fieldset { display: flex; flex-wrap: wrap; }
+.search #searchText { flex: 1; width: auto; min-width: 12rem; }
+
+.parallel-preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem; }
+.parallel-preview h2 { margin: 0 0 .5rem; }
+.parallel-preview iframe { width: 100%; height: 48rem; border: 1px solid var(--line); border-top: 4px solid var(--hue); }
+.parallelView { --wide: 96rem; }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="group">
+  <head>
+    <title>Group</title>
+    <titleabbrev>Group</titleabbrev>
+    <summary>A page with pages below it.</summary>
+  </head>
+  <db:para>A page with pages below it.</db:para>
+</webpage>

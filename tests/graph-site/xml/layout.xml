@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout>
+  <config param="title" value="Start" />
+  <toc page="pages/start.xml" filename="index.html">
+    <tocentry page="pages/group.xml" dir="group" filename="index.html">
+      <tocentry page="pages/group.inner.leaf.xml" dir="inner/leaf" filename="index.html" />
+    </tocentry>
+    <tocentry page="pages/table.xml" dir="table" filename="index.html" />
+    <tocentry page="graph.xml" dir="all-pages" filename="index.html" />
+  </toc>
+  <notoc page="pages/code.xml" dir="code" filename="index.html" />
+  <notoc page="pages/definitions.xml" dir="definitions" filename="index.html" />
+  <notoc page="pages/facts.xml" dir="facts" filename="index.html" />
+  <notoc page="pages/headings.xml" dir="headings" filename="index.html" />
+  <notoc page="pages/inline.xml" dir="inline" filename="index.html" />
+  <notoc page="pages/links.xml" dir="links" filename="index.html" />
+  <notoc page="pages/lists.xml" dir="lists" filename="index.html" />
+  <notoc page="pages/placeholder.xml" dir="placeholder" filename="index.html" />
+  <notoc page="pages/بهار-نو.xml" dir="بهار-نو" filename="index.html" />
+</layout>

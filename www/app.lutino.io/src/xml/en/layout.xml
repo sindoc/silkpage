@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<layout>
+  <config param="title" value="Lutino App"/>
+
+  <style src="css/app.css" type="text/css"/>
+
+  <toc page="index.xml" filename="index.html">
+    <tocentry page="api/index.xml" dir="api" filename="index.html"/>
+  </toc>
+</layout>

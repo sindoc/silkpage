@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="بهار-نو">
+  <head>
+    <title>بهار نو</title>
+    <titleabbrev>بهار نو</titleabbrev>
+    <summary>A title in another script: the address keeps it. Back to Start.</summary>
+  </head>
+  <db:para>A title in another script: the address keeps it. Back to <db:olink targetdoc="start">Start</db:olink>.</db:para>
+</webpage>

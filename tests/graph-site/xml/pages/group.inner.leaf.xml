@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="group.inner.leaf">
+  <head>
+    <title>Group/Inner/Leaf</title>
+    <titleabbrev>Leaf</titleabbrev>
+    <summary>Inner is a namespace without a page of its own.</summary>
+  </head>
+  <db:para><db:literal>Inner</db:literal> is a namespace without a page of its own.</db:para>
+</webpage>

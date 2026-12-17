@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="inbox">
+  <head>
+    <title>Inbox</title>
+    <summary>Signed messages sent to SilkPage. Requests stay unread until you decide.</summary>
+  </head>
+  <?hub inbox?>
+</webpage>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="lists">
+  <head>
+    <title>Lists</title>
+    <titleabbrev>Lists</titleabbrev>
+  </head>
+  <db:itemizedlist>
+    <db:listitem>
+      <db:para>one item</db:para>
+      <db:itemizedlist>
+        <db:listitem>
+          <db:para>an item inside it</db:para>
+          <db:itemizedlist>
+            <db:listitem>
+              <db:para>and one inside that</db:para>
+            </db:listitem>
+          </db:itemizedlist>
+        </db:listitem>
+        <db:listitem>
+          <db:bridgehead>a heading inside a list</db:bridgehead>
+        </db:listitem>
+      </db:itemizedlist>
+    </db:listitem>
+    <db:listitem>
+      <db:para>another item</db:para>
+    </db:listitem>
+  </db:itemizedlist>
+  <db:section xml:id="numbered">
+    <db:title>Numbered</db:title>
+    <db:para>Do this:</db:para>
+    <db:orderedlist>
+      <db:listitem>
+        <db:para>first</db:para>
+      </db:listitem>
+      <db:listitem>
+        <db:para>second, see <db:olink targetdoc="table">Table</db:olink></db:para>
+      </db:listitem>
+    </db:orderedlist>
+  </db:section>
+</webpage>

@@ -1,0 +1,183 @@
+#!/bin/sh
+# silkpage - XML web publishing (MarkupWare).  See silkpage(1).
+#
+#   silkpage build [--site DIR] [--out DIR] [--theme NAME]
+#                                  build the website (runs build.sh)
+#   silkpage review IN.xml OUT.html
+#                                  render a photo review page written by
+#                                  `singine photo page`, and put review.css and
+#                                  review.js next to OUT.html
+#   silkpage graph GRAPH [OUT]     build a website from a Logseq graph, through
+#                                  `singine logseq export-docbook`. GRAPH may also
+#                                  be a directory that command wrote.
+#                                  (default OUT: dist/NAME-OF-GRAPH)
+#   silkpage patterns              list the DocBook patterns a graph site is made
+#                                  from, each with its HTML, CSS and JavaScript
+#   silkpage serve [DIR]           serve the Decision Hub, and the documents in DIR
+#                                  (default: dist). Start with: singine up && silkpage serve
+#   silkpage serve site=DIR [port=N] [theme=NAME]
+#                                  build the site in DIR and serve it on
+#                                  http://localhost:N/ (default: 4250). If DIR
+#                                  holds several sites, list a command for each
+#   silkpage request TOPIC ACTION  write a request for `singine mandate`
+#   silkpage render < XML > HTML   render what singine answers as one HTML file
+#   silkpage message COMMAND       send signed messages and read the inbox; see
+#                                  silkpage message --help
+#
+# SILKPAGE_HOME defaults to the directory above this script.
+
+set -eu
+
+SILKPAGE_HOME=${SILKPAGE_HOME:-$(cd "$(dirname "$0")/.." && pwd)}
+REVIEW_TEMPLATES="$SILKPAGE_HOME/templates/photo-review"
+GRAPH_TEMPLATES="$SILKPAGE_HOME/templates/graph-site"
+
+usage() {
+	sed -n '2,28s/^# \{0,1\}//p' "$0" >&2
+	exit 2
+}
+
+cmd_build() {
+	exec "$SILKPAGE_HOME/build.sh" "$@"
+}
+
+cmd_review() {
+	[ $# -eq 2 ] || usage
+	in=$1 out=$2
+	command -v xsltproc >/dev/null || { echo "silkpage: xsltproc not found" >&2; exit 1; }
+	mkdir -p "$(dirname "$out")"
+	xsltproc "$REVIEW_TEMPLATES/review.xsl" "$in" > "$out"
+	cp "$REVIEW_TEMPLATES/review.css" "$REVIEW_TEMPLATES/review.js" "$(dirname "$out")/"
+	echo "silkpage: wrote $out" >&2
+}
+
+# XSLT 3.0: graph-site.xsl holds the HTML, CSS and JavaScript of every pattern.
+graph_xslt() {
+	command -v java >/dev/null || { echo "silkpage: java not found" >&2; exit 1; }
+	ls "$SILKPAGE_HOME"/tools/saxon/Saxon-HE-*.jar >/dev/null 2>&1 ||
+		{ echo "silkpage: Saxon is missing; run: make -C $SILKPAGE_HOME saxon" >&2; exit 1; }
+	java -cp "$SILKPAGE_HOME/tools/saxon/*" net.sf.saxon.Transform \
+		-xsl:"$GRAPH_TEMPLATES/graph-site.xsl" "$@"
+}
+
+# Builds next to OUT and swaps at the end, so a failed build leaves the old site
+# in place and a page that left the graph leaves the site.
+cmd_graph() {
+	[ $# -eq 1 ] || [ $# -eq 2 ] || usage
+	[ -d "$1" ] || { echo "silkpage: no such directory: $1" >&2; exit 1; }
+	graph=$(cd "$1" && pwd)
+	out=${2:-$SILKPAGE_HOME/dist/$(basename "$graph")}
+	if [ -d "$out" ] && [ -n "$(ls -A "$out")" ] && [ ! -f "$out/xml/graph.xml" ]; then
+		echo "silkpage: $out holds files that are not a graph site; choose another directory" >&2
+		exit 1
+	fi
+	mkdir -p "$(dirname "$out")"
+	work=$(mktemp -d "$(dirname "$out")/.graph-site.XXXXXX")
+	trap 'rm -rf "$work"' EXIT
+	if [ -f "$graph/graph.xml" ] && [ -f "$graph/layout.xml" ]; then
+		mkdir "$work/xml"
+		cp -R "$graph/layout.xml" "$graph/graph.xml" "$graph/pages" "$work/xml/"
+	else
+		if [ "$out/xml/layout.xml" -nt "$out/index.html" ]; then
+			cat >&2 <<-EOF
+			silkpage: $out/xml/layout.xml was edited after the last build,
+			and building from the graph would write it anew. Nothing was changed.
+			  build with your edit:  silkpage graph $out/xml $out
+			  drop your edit:        rm $out/xml/layout.xml, then repeat this command
+			To keep an order for good, change the order of the favourites in Logseq.
+			EOF
+			exit 1
+		fi
+		command -v singine >/dev/null || { echo "silkpage: singine not found; it reads the Logseq graph" >&2; exit 1; }
+		singine logseq export-docbook --graph "$graph" --output "$work/xml" >"$work/export.txt" || exit 1
+		sed 1d "$work/export.txt" >&2
+		rm "$work/export.txt"
+	fi
+	# the pages are written by the stylesheet itself, relative to -o; its main result is empty
+	graph_xslt -s:"$work/xml/layout.xml" -o:"$work/empty" || exit 1
+	rm -f "$work/empty"
+	cp "$SILKPAGE_HOME/core/src/css/lutino/tokens.css" "$work/"
+	chmod 755 "$work"
+	rm -rf "$out"
+	mv "$work" "$out"
+	echo "silkpage: wrote $out/index.html" >&2
+}
+
+cmd_governance() {
+	command -v xsltproc >/dev/null || { echo "silkpage: xsltproc not found" >&2; exit 1; }
+	exec python3 "$SILKPAGE_HOME/templates/governance/governance.py" "$@"
+}
+
+# A site has a layout.xml, at its top or in src/xml/en. The Decision Hub has one
+# too, but its pages are filled with live data: plain `silkpage serve` shows it.
+is_site() {
+	[ "$(basename "$1")" != decision-hub ] &&
+		{ [ -f "$1/src/xml/en/layout.xml" ] || [ -f "$1/layout.xml" ]; }
+}
+
+cmd_serve_site() {
+	site= port=4250 theme=
+	for arg in "$@"; do
+		case $arg in
+			site=*) site=${arg#site=} ;;
+			port=*) port=${arg#port=} ;;
+			theme=*) theme=${arg#theme=} ;;
+			*) usage ;;
+		esac
+	done
+	# the shell leaves ~ alone inside quotes
+	case $site in "~"|"~/"*) site=$HOME${site#"~"} ;; esac
+	[ -d "$site" ] || { echo "silkpage: no such directory: $site" >&2; exit 1; }
+	site=$(cd "$site" && pwd)
+	if ! is_site "$site"; then
+		count=0
+		for dir in "$site"/*/; do
+			dir=${dir%/}
+			is_site "$dir" || continue
+			count=$((count + 1)) found=$dir
+			commands="${commands:-}  silkpage serve site=\"$dir\"
+"
+		done
+		case $count in
+			0) echo "silkpage: no layout.xml in $site, nor in the directories in it" >&2; exit 1 ;;
+			1) site=$found ;;
+			*) printf 'silkpage: %s holds %s sites; serve one with:\n%s' "$site" "$count" "$commands" >&2; exit 1 ;;
+		esac
+	fi
+	command -v singine >/dev/null || { echo "silkpage: singine not found; it serves the site" >&2; exit 1; }
+	if nc -z localhost "$port" 2>/dev/null; then
+		echo "silkpage: port $port is in use; stop what runs there, or add port=N" >&2
+		exit 1
+	fi
+	log=$(mktemp "${TMPDIR:-/tmp}/silkpage-build.XXXXXX")
+	echo "silkpage: building $site" >&2
+	if ! "$SILKPAGE_HOME/build.sh" --site "$site" ${theme:+--theme "$theme"} >"$log" 2>&1; then
+		tail -20 "$log" >&2
+		echo "silkpage: the build failed; full log: $log" >&2
+		exit 1
+	fi
+	grep '^NOTE' "$log" >&2 || true
+	out=$(sed -n 's/^  Done — output in //p' "$log")
+	rm -f "$log"
+	echo "silkpage: serving $out" >&2
+	echo "silkpage: open http://localhost:$port/ (Ctrl-C stops)" >&2
+	exec singine serve --port "$port" --webroot "$out"
+}
+
+[ $# -ge 1 ] || usage
+command=$1
+shift
+case $command in
+	build)  cmd_build "$@" ;;
+	review) cmd_review "$@" ;;
+	graph)  cmd_graph "$@" ;;
+	patterns) graph_xslt -it:patterns ;;
+	serve)
+		case "$*" in
+			*site=*) cmd_serve_site "$@" ;;
+			*) cmd_governance serve "$@" ;;
+		esac ;;
+	request|render|message) cmd_governance "$command" "$@" ;;
+	-h|--help|help) usage ;;
+	*) echo "silkpage: unknown command '$command'" >&2; usage ;;
+esac

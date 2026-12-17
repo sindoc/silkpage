@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<layout>
+  <config param="title" value="Lutino"/>
+
+  <copyright role="license">
+    <year>2024 - 2026</year>
+    <holder role="https://lutino.io/">Lutino</holder>
+  </copyright>
+
+  <style src="css/lutino.css" type="text/css"/>
+
+  <toc page="index.xml" filename="index.html">
+    <tocentry page="about/index.xml" dir="about" filename="index.html"/>
+    <tocentry page="docs/index.xml" dir="docs" filename="index.html"/>
+  </toc>
+</layout>

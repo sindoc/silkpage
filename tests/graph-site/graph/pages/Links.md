@@ -1,0 +1,2 @@
+- A [[tables]] link by alias, a [label]([[Table]]), a link to [[Group/Inner/Leaf]] and one to [[Nowhere]].
+- Tags: #Table, #[[Group]] and #unwritten, but not C#sharp or #1.

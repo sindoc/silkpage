@@ -6,13 +6,21 @@ silkpage \- XML-based web publishing framework (MarkupWare)
 \fICOMMAND\fR [\fIOPTIONS\fR]
 .PP
 .B silkpage build
-[\fB--site\fR \fISITE_DIR\fR] [\fB--out\fR \fIOUT_DIR\fR]
+[\fB--site\fR \fISITE_DIR\fR] [\fB--out\fR \fIOUT_DIR\fR] [\fB--theme\fR \fINAME\fR]
 .PP
 .B silkpage validate
 [\fB--site\fR \fISITE_DIR\fR]
 .PP
 .B silkpage layout
 [\fB--site\fR \fISITE_DIR\fR] [\fB--layout\fR \fILAYOUT_XML\fR]
+.PP
+.B silkpage graph
+\fIGRAPH\fR [\fIOUT\fR]
+.PP
+.B silkpage patterns
+.PP
+.B silkpage serve
+\fBsite=\fR\fIDIR\fR [\fBport=\fR\fIN\fR] [\fBtheme=\fR\fINAME\fR]
 .SH DESCRIPTION
 .B silkpage
 is an XML-based web publishing framework evolved from DocBook Website.
@@ -55,6 +63,53 @@ Validate all XML source pages against the SilkPage schema.
 .B layout
 Print the TOC derived from
 .IR layout.xml .
+.TP
+.B graph
+Build a website from the Logseq graph in the directory
+.IR GRAPH .
+.BR "singine logseq export-docbook"
+writes the public pages as DocBook XML, and
+.I templates/graph-site/graph-site.xsl
+turns them into HTML.
+.I GRAPH
+may also be a directory that singine wrote.
+.I OUT
+defaults to
+.IR dist/NAME-OF-GRAPH ;
+an earlier site there is replaced, any other directory with files in it is refused.
+A
+.I layout.xml
+edited by hand in
+.I OUT/xml
+is not overwritten; build from
+.I OUT/xml
+to use it.
+Needs Java and Saxon
+.RB ( "make saxon" ).
+.TP
+.B patterns
+List the DocBook patterns of
+.IR graph-site.xsl ,
+each with the HTML, CSS and JavaScript it becomes.
+.TP
+.B serve site=\fIDIR\fR
+Build the site in
+.I DIR
+into
+.I dist/sites/PARENT/NAME
+and serve it on http://localhost:\fIN\fR/ (default: 4250).
+If
+.I DIR
+holds several sites, a command for each is listed.
+The theme is the one named in the site's
+.I build.properties
+(for example modern26, or ala with the phenix CSS) unless
+.B theme=
+names another.
+Without
+.BR site= ,
+.B serve
+starts the Decision Hub.
 .SH PAGE FORMAT
 Each page is a
 .I .xml

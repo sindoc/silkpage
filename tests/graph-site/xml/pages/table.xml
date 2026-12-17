@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="table">
+  <head>
+    <title>Table</title>
+    <titleabbrev>Table</titleabbrev>
+  </head>
+  <sidebar>
+    <db:variablelist role="page-facts">
+      <db:varlistentry role="alias">
+        <db:term>Also called</db:term>
+        <db:listitem>
+          <db:para>Tables, the table</db:para>
+        </db:listitem>
+      </db:varlistentry>
+      <db:varlistentry role="asset-code">
+        <db:term>Asset code</db:term>
+        <db:listitem>
+          <db:para>TABL</db:para>
+        </db:listitem>
+      </db:varlistentry>
+    </db:variablelist>
+  </sidebar>
+  <db:informaltable>
+    <db:tgroup cols="3">
+      <db:thead>
+        <db:row>
+          <db:entry>Season</db:entry>
+          <db:entry>Persian</db:entry>
+          <db:entry>Code</db:entry>
+        </db:row>
+      </db:thead>
+      <db:tbody>
+        <db:row>
+          <db:entry><db:olink targetdoc="lists">Spring</db:olink></db:entry>
+          <db:entry>بهار</db:entry>
+          <db:entry><db:literal>a|b</db:literal></db:entry>
+        </db:row>
+        <db:row>
+          <db:entry>Summer</db:entry>
+          <db:entry>تابستان</db:entry>
+          <db:entry />
+        </db:row>
+      </db:tbody>
+    </db:tgroup>
+  </db:informaltable>
+</webpage>

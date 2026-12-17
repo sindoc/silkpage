@@ -7,7 +7,7 @@
 		exclude-result-prefixes=" html rdf dc cvs " 
 		version="1.0">
 
-  <xsl:import href="http://silkpage.markupware.com/release/core/current/src/xsl/ala/chunk.xsl"/>
+  <xsl:import href="http://silkpage.markupware.com/release/core/current/src/xsl/modern26/chunk.xsl"/>
   <xsl:import href="param.xsl"/>
 
   <rdf:Description rdf:about="http://silkpage.markupware.com/release/core/current/src/xsl/common/custom.xsl">

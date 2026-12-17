@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout>
+
+  <config param="headlink" value="index" altval="Home"/>
+  <config param="title" value="dev.silkpage — Singine Governance"/>
+  <config param="period" value="C12"/>
+  <config param="assessed" value="2026-06-18"/>
+
+  <copyright role="license">
+    <year>2024 - 2026</year>
+    <holder role="http://singine.io/">Singine</holder>
+  </copyright>
+
+  <style src="css/singine.css" type="text/css"/>
+
+  <toc page="index.xml" filename="index.html">
+
+    <tocentry page="topic/data-governance/data-and-ai-governance/index.xml"
+              dir="topic/data-governance/data-and-ai-governance"
+              filename="index.html"/>
+
+  </toc>
+
+</layout>

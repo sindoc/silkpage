@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  dev.silkpage.markupware.com/topic/data-governance/data-and-ai-governance/
+  Topic: Data & AI Governance (DAIG)
+  Period: C12  |  Assessed: 2026-06-18  |  JDN: 2461210
+  BCBS 239 compliance: PARTIAL
+  Author: Singine Governance Platform
+-->
+<webpage xmlns:db="http://docbook.org/ns/docbook"
+         xmlns:xlink="http://www.w3.org/1999/xlink"
+         xmlns:singine="http://singine.io/ontology#"
+         id="daig-topic">
+
+  <head>
+    <title>Data &amp; AI Governance</title>
+    <summary>Umbrella governance discipline: 11 DQ dimensions, BCBS 239 (14 BIS principles), Three-Clock Model, KHCal multi-calendar alignment, and jurisdictions chain from BIS to Singine C12 mandate.</summary>
+    <keywords>data governance, AI governance, BCBS 239, BIS, data quality, DQ dimensions, KHCal, Jalali, Hijri, three-clock model, Singine, SilkPage, Collibra, IR2008, Belgium, jurisdictions</keywords>
+    <singine:assetCode>DAIG</singine:assetCode>
+    <singine:periodCode>C12</singine:periodCode>
+    <singine:jdn>2461210</singine:jdn>
+    <singine:lastAssessed>2026-06-18</singine:lastAssessed>
+    <singine:bcbs239>partial-compliance</singine:bcbs239>
+  </head>
+
+  <!-- ============================================================
+       SECTION 1: TAXONOMY
+  ============================================================ -->
+  <section id="taxonomy">
+    <db:title>Taxonomy</db:title>
+    <db:para>
+      Three-level hierarchical taxonomy grounded in the
+      <db:link xlink:href="https://lutino.collibra.com/">Collibra Operating Model</db:link>
+      asset type registry. All codes are four-letter uppercase identifiers.
+    </db:para>
+
+    <db:section>
+      <db:title>Level 1 — Umbrella</db:title>
+      <db:informaltable>
+        <db:thead><db:tr><db:th>Term</db:th><db:th>Code</db:th><db:th>Definition</db:th></db:tr></db:thead>
+        <db:tbody>
+          <db:tr><db:td>Data &amp; AI Governance</db:td><db:td>DAIG</db:td><db:td>Unifying discipline combining data and AI governance.</db:td></db:tr>
+        </db:tbody>
+      </db:informaltable>
+    </db:section>
+
+    <db:section>
+      <db:title>Level 2 — Pillars</db:title>
+      <db:informaltable>
+        <db:thead><db:tr><db:th>Pillar</db:th><db:th>Code</db:th><db:th>Definition</db:th></db:tr></db:thead>
+        <db:tbody>
+          <db:tr><db:td>Data Governance</db:td><db:td>DAGO</db:td><db:td>Policies, ownership, quality, lineage, access, retention.</db:td></db:tr>
+          <db:tr><db:td>AI Governance</db:td><db:td>AIGOV</db:td><db:td>Ethics, bias, monitoring, accountability for AI systems.</db:td></db:tr>
+          <db:tr><db:td>Data Quality</db:td><db:td>DQAS</db:td><db:td>11-dimension framework for measuring data health.</db:td></db:tr>
+          <db:tr><db:td>Regulatory Compliance</db:td><db:td>BCBS</db:td><db:td>BCBS 239 — 14 BIS principles for risk data aggregation.</db:td></db:tr>
+          <db:tr><db:td>Temporal Governance</db:td><db:td>TCLK</db:td><db:td>Three-clock model: content / meta / time.</db:td></db:tr>
+          <db:tr><db:td>Jurisdictions</db:td><db:td>JRSD</db:td><db:td>Active regulatory and contractual authorities.</db:td></db:tr>
+          <db:tr><db:td>Calendar Alignment</db:td><db:td>KHCL</db:td><db:td>KHCal: Gregorian / Jalali / Hijri Qamari.</db:td></db:tr>
+        </db:tbody>
+      </db:informaltable>
+    </db:section>
+
+    <db:section>
+      <db:title>Level 3 — Collibra Core + DAIG Extensions</db:title>
+      <db:informaltable>
+        <db:thead><db:tr><db:th>Code</db:th><db:th>Asset Type</db:th><db:th>Parent</db:th><db:th>Description</db:th></db:tr></db:thead>
+        <db:tbody>
+          <db:tr><db:td>BTRM</db:td><db:td>Business Term</db:td><db:td>—</db:td><db:td>A defined term in the business vocabulary</db:td></db:tr>
+          <db:tr><db:td>BRUL</db:td><db:td>Business Rule</db:td><db:td>—</db:td><db:td>A rule governing data or process behaviour</db:td></db:tr>
+          <db:tr><db:td>DQRL</db:td><db:td>Data Quality Rule</db:td><db:td>—</db:td><db:td>A testable data quality constraint</db:td></db:tr>
+          <db:tr><db:td>DSET</db:td><db:td>Data Set</db:td><db:td>—</db:td><db:td>A named collection of data</db:td></db:tr>
+          <db:tr><db:td>ATTR</db:td><db:td>Attribute</db:td><db:td>—</db:td><db:td>A column or field within a Data Set</db:td></db:tr>
+          <db:tr><db:td>PLCY</db:td><db:td>Policy</db:td><db:td>BRUL</db:td><db:td>A governance policy</db:td></db:tr>
+          <db:tr><db:td>ENTT</db:td><db:td>Entity</db:td><db:td>BTRM</db:td><db:td>A top-level ontological entity</db:td></db:tr>
+          <db:tr><db:td>BCBS</db:td><db:td>Regulatory Framework</db:td><db:td>BRUL</db:td><db:td>BCBS 239 — BIS 2013-01-07</db:td></db:tr>
+          <db:tr><db:td>KHCL</db:td><db:td>Calendar Entry</db:td><db:td>BTRM</db:td><db:td>KHCal multi-calendar alignment object</db:td></db:tr>
+          <db:tr><db:td>JRSD</db:td><db:td>Jurisdiction</db:td><db:td>PLCY</db:td><db:td>An active regulatory jurisdiction</db:td></db:tr>
+          <db:tr><db:td>PRDC</db:td><db:td>Period Code</db:td><db:td>BTRM</db:td><db:td>Organisational work period (C12, C13…)</db:td></db:tr>
+          <db:tr><db:td>TCLK</db:td><db:td>Temporal Class</db:td><db:td>ENTT</db:td><db:td>Content / meta / time clock class</db:td></db:tr>
+          <db:tr><db:td>DQAS</db:td><db:td>DQ Assessment</db:td><db:td>DSET</db:td><db:td>Dated workspace health assessment</db:td></db:tr>
+        </db:tbody>
+      </db:informaltable>
+    </db:section>
+  </section>
+
+  <!-- ============================================================
+       SECTION 2: EMPIRICAL DQ DATA
+  ============================================================ -->
+  <section id="dq-empirical">
+    <db:title>Empirical Data Quality Assessment — 2026-06-18</db:title>
+    <db:para>
+      Assessment source: <db:code>~/ws/today/assessment-2026-06-18.md</db:code>.
+      Collibra day XML: <db:code>~/ws/today/collibra-day-2026-06-18.xml</db:code>.
+      Notebook: <db:code>~/ws/singine/main/singine/notebooks/bcbs239-dq-assessment.ipynb</db:code>.
+    </db:para>
+    <db:para>
+      Overall: <db:emphasis role="bold">MEDIUM</db:emphasis>
+      (2 LOW · 1 LOW-MEDIUM · 8 MEDIUM across 11 dimensions).
+    </db:para>
+
+    <db:informaltable>
+      <db:thead>
+        <db:tr>
+          <db:th>ID</db:th><db:th>Dimension</db:th><db:th>Score</db:th>
+          <db:th>BCBS</db:th><db:th>Key Finding</db:th><db:th>Action</db:th>
+        </db:tr>
+      </db:thead>
+      <db:tbody>
+        <db:tr><db:td>DQ-01</db:td><db:td>Completeness</db:td><db:td>MEDIUM</db:td><db:td>P4</db:td><db:td>~/ws/today/metamodel/ directory empty</db:td><db:td>Populate metamodel dir or remove reference</db:td></db:tr>
+        <db:tr><db:td>DQ-02</db:td><db:td>Uniqueness</db:td><db:td>LOW</db:td><db:td>P3</db:td><db:td>No dedup validation runs on record; subscriber import dedup exists in code but not audited</db:td><db:td>Run dedup audit on C12 import pipeline; document results</db:td></db:tr>
+        <db:tr><db:td>DQ-03</db:td><db:td>Timeliness</db:td><db:td>LOW-MEDIUM</db:td><db:td>P5,P10</db:td><db:td>BACKLOG.md 84 days stale (2026-03-26); C12 has no end date</db:td><db:td>Update BACKLOG.md; define C12 end date in CLAUDE.md</db:td></db:tr>
+        <db:tr><db:td>DQ-04</db:td><db:td>Validity</db:td><db:td>MEDIUM</db:td><db:td>P9</db:td><db:td>Types.ts Platform enum well-defined; no schema validation on CSV ingestion</db:td><db:td>Add CSV schema validation to adapters</db:td></db:tr>
+        <db:tr><db:td>DQ-05</db:td><db:td>Accuracy</db:td><db:td>MEDIUM</db:td><db:td>P3,P7</db:td><db:td>No reconciliation between imported subscriber counts and source platform totals</db:td><db:td>Add post-import reconciliation step to ImportResult</db:td></db:tr>
+        <db:tr><db:td>DQ-06</db:td><db:td>Consistency</db:td><db:td>LOW</db:td><db:td>P3</db:td><db:td>3/5 repos have uncommitted changes; platform adapters not uniformly tested</db:td><db:td>Commit or stash outstanding changes; add adapter test matrix</db:td></db:tr>
+        <db:tr><db:td>DQ-07</db:td><db:td>Integrity</db:td><db:td>MEDIUM</db:td><db:td>P3</db:td><db:td>ImportResult.skipped count exists but not persisted to audit log</db:td><db:td>Persist skipped count per import job</db:td></db:tr>
+        <db:tr><db:td>DQ-08</db:td><db:td>Conformity</db:td><db:td>MEDIUM</db:td><db:td>P6,P9</db:td><db:td>Timestamps as UTC ISO-8601 per convention; no validator in pipeline</db:td><db:td>Add ISO-8601 timestamp validator to normalize.ts</db:td></db:tr>
+        <db:tr><db:td>DQ-09</db:td><db:td>Accessibility</db:td><db:td>MEDIUM</db:td><db:td>P2,P11</db:td><db:td>CLAUDE.md files current; Logseq graph accessible; Collibra access unverified (op not signed in)</db:td><db:td>Run op signin + verify Collibra access</db:td></db:tr>
+        <db:tr><db:td>DQ-10</db:td><db:td>Relevance</db:td><db:td>MEDIUM</db:td><db:td>P8</db:td><db:td>C12 scope well-defined in CLAUDE.md; no stakeholder sign-off documented</db:td><db:td>Document stakeholder acceptance criteria for C12</db:td></db:tr>
+        <db:tr><db:td>DQ-11</db:td><db:td>Credibility</db:td><db:td>MEDIUM</db:td><db:td>P1</db:td><db:td>Assessment is self-reported; no independent audit</db:td><db:td>Schedule independent DQ audit at C12 close</db:td></db:tr>
+      </db:tbody>
+    </db:informaltable>
+
+    <!-- SVG: DQ Radar Chart (11 dimensions, scores mapped: LOW=1, LOW-MEDIUM=2, MEDIUM=3) -->
+    <db:mediaobject>
+      <db:imageobject>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+          <title>DQ Dimension Radar — 2026-06-18</title>
+          <!-- Background rings (score 1=LOW, 2=LOW-MEDIUM, 3=MEDIUM) -->
+          <polygon points="200,80 305,148 305,252 200,320 95,252 95,148" fill="none" stroke="#eee" stroke-width="1"/>
+          <polygon points="200,110 282,162 282,238 200,290 118,238 118,162" fill="none" stroke="#ddd" stroke-width="1"/>
+          <polygon points="200,140 259,176 259,224 200,260 141,224 141,176" fill="none" stroke="#ccc" stroke-width="1"/>
+          <!-- Axes (11 dimensions arranged in a circle; approximate for SVG) -->
+          <line x1="200" y1="200" x2="200" y2="80" stroke="#bbb" stroke-width="0.5"/>
+          <line x1="200" y1="200" x2="269" y2="115" stroke="#bbb" stroke-width="0.5"/>
+          <line x1="200" y1="200" x2="305" y2="180" stroke="#bbb" stroke-width="0.5"/>
+          <line x1="200" y1="200" x2="305" y2="230" stroke="#bbb" stroke-width="0.5"/>
+          <line x1="200" y1="200" x2="260" y2="285" stroke="#bbb" stroke-width="0.5"/>
+          <line x1="200" y1="200" x2="200" y2="320" stroke="#bbb" stroke-width="0.5"/>
+          <line x1="200" y1="200" x2="140" y2="285" stroke="#bbb" stroke-width="0.5"/>
+          <line x1="200" y1="200" x2="95" y2="230" stroke="#bbb" stroke-width="0.5"/>
+          <line x1="200" y1="200" x2="95" y2="180" stroke="#bbb" stroke-width="0.5"/>
+          <line x1="200" y1="200" x2="131" y2="115" stroke="#bbb" stroke-width="0.5"/>
+          <line x1="200" y1="200" x2="155" y2="88" stroke="#bbb" stroke-width="0.5"/>
+          <!-- Score polygon (LOW=40px from centre, LM=80px, MEDIUM=120px; centre=200,200) -->
+          <!-- DQ01 MEDIUM(120), DQ02 LOW(40), DQ03 LM(80), DQ04 MEDIUM, DQ05 MEDIUM,
+               DQ06 LOW, DQ07 MEDIUM, DQ08 MEDIUM, DQ09 MEDIUM, DQ10 MEDIUM, DQ11 MEDIUM -->
+          <polygon
+            points="200,80 263,134 300,200 280,268 200,292 138,267 116,200 132,136 149,91 174,80 188,80"
+            fill="rgba(33,150,243,0.25)" stroke="#2196F3" stroke-width="2"/>
+          <!-- Labels -->
+          <text x="200" y="72" text-anchor="middle" font-size="9" fill="#333">DQ-01 Completeness</text>
+          <text x="278" y="112" text-anchor="start" font-size="9" fill="#333">DQ-02 Uniqueness</text>
+          <text x="310" y="185" text-anchor="start" font-size="9" fill="#333">DQ-03 Timeliness</text>
+          <text x="310" y="235" text-anchor="start" font-size="9" fill="#333">DQ-04 Validity</text>
+          <text x="265" y="298" text-anchor="start" font-size="9" fill="#333">DQ-05 Accuracy</text>
+          <text x="200" y="335" text-anchor="middle" font-size="9" fill="#333">DQ-06 Consistency</text>
+          <text x="135" y="298" text-anchor="end" font-size="9" fill="#333">DQ-07 Integrity</text>
+          <text x="90" y="235" text-anchor="end" font-size="9" fill="#333">DQ-08 Conformity</text>
+          <text x="90" y="185" text-anchor="end" font-size="9" fill="#333">DQ-09 Accessibility</text>
+          <text x="125" y="112" text-anchor="end" font-size="9" fill="#333">DQ-10 Relevance</text>
+          <text x="150" y="84" text-anchor="end" font-size="9" fill="#333">DQ-11 Credibility</text>
+          <!-- Legend -->
+          <rect x="20" y="370" width="12" height="8" fill="rgba(33,150,243,0.25)" stroke="#2196F3"/>
+          <text x="36" y="378" font-size="9" fill="#333">2026-06-18 Score</text>
+          <text x="20" y="392" font-size="8" fill="#888">Outer ring = MEDIUM · Middle = LOW-MEDIUM · Inner = LOW</text>
+        </svg>
+      </db:imageobject>
+      <db:caption><db:para>DQ Compliance Radar — 2026-06-18. Blue polygon = actual scores. LOW dimensions (DQ-02, DQ-06) pull the polygon inward.</db:para></db:caption>
+    </db:mediaobject>
+  </section>
+
+  <!-- ============================================================
+       SECTION 3: BCBS 239 COMPLIANCE
+  ============================================================ -->
+  <section id="bcbs239">
+    <db:title>BCBS 239 Compliance — 14 Principles</db:title>
+    <db:para>
+      Source: BIS publication BCBS 239 (2013-01-07).
+      Policy IRI: <db:code>http://singine.io/ontology#policy/bcbs239-c12-2026-06-18</db:code>.
+      Compliance status: <db:emphasis role="bold">PARTIAL</db:emphasis>.
+    </db:para>
+
+    <db:section>
+      <db:title>Governance &amp; Infrastructure (P1–P2)</db:title>
+      <db:informaltable>
+        <db:thead><db:tr><db:th>Principle</db:th><db:th>Name</db:th><db:th>DQ</db:th><db:th>Status</db:th></db:tr></db:thead>
+        <db:tbody>
+          <db:tr><db:td>P1</db:td><db:td>Governance</db:td><db:td>DQ-11</db:td><db:td>PENDING</db:td></db:tr>
+          <db:tr><db:td>P2</db:td><db:td>Data Architecture &amp; IT Infrastructure</db:td><db:td>DQ-09</db:td><db:td>PENDING</db:td></db:tr>
+        </db:tbody>
+      </db:informaltable>
+    </db:section>
+
+    <db:section>
+      <db:title>Risk Data Aggregation (P3–P6)</db:title>
+      <db:informaltable>
+        <db:thead><db:tr><db:th>Principle</db:th><db:th>Name</db:th><db:th>DQ</db:th><db:th>Status</db:th></db:tr></db:thead>
+        <db:tbody>
+          <db:tr><db:td>P3</db:td><db:td>Accuracy and Integrity</db:td><db:td>DQ-02, DQ-05, DQ-06, DQ-07</db:td><db:td>DUE</db:td></db:tr>
+          <db:tr><db:td>P4</db:td><db:td>Completeness</db:td><db:td>DQ-01</db:td><db:td>PENDING</db:td></db:tr>
+          <db:tr><db:td>P5</db:td><db:td>Timeliness</db:td><db:td>DQ-03</db:td><db:td>DUE</db:td></db:tr>
+          <db:tr><db:td>P6</db:td><db:td>Adaptability</db:td><db:td>DQ-08</db:td><db:td>PENDING</db:td></db:tr>
+        </db:tbody>
+      </db:informaltable>
+    </db:section>
+
+    <db:section>
+      <db:title>Risk Reporting (P7–P11)</db:title>
+      <db:informaltable>
+        <db:thead><db:tr><db:th>Principle</db:th><db:th>Name</db:th><db:th>DQ</db:th><db:th>Status</db:th></db:tr></db:thead>
+        <db:tbody>
+          <db:tr><db:td>P7</db:td><db:td>Accuracy</db:td><db:td>DQ-05</db:td><db:td>PENDING</db:td></db:tr>
+          <db:tr><db:td>P8</db:td><db:td>Comprehensiveness</db:td><db:td>DQ-10</db:td><db:td>PENDING</db:td></db:tr>
+          <db:tr><db:td>P9</db:td><db:td>Clarity and Usefulness</db:td><db:td>DQ-04, DQ-08</db:td><db:td>PENDING</db:td></db:tr>
+          <db:tr><db:td>P10</db:td><db:td>Frequency</db:td><db:td>DQ-03</db:td><db:td>DUE</db:td></db:tr>
+          <db:tr><db:td>P11</db:td><db:td>Distribution</db:td><db:td>DQ-09</db:td><db:td>PENDING</db:td></db:tr>
+        </db:tbody>
+      </db:informaltable>
+    </db:section>
+
+    <db:section>
+      <db:title>Supervisory Review (P12–P14)</db:title>
+      <db:informaltable>
+        <db:thead><db:tr><db:th>Principle</db:th><db:th>Name</db:th><db:th>Status</db:th></db:tr></db:thead>
+        <db:tbody>
+          <db:tr><db:td>P12</db:td><db:td>Review</db:td><db:td>PENDING</db:td></db:tr>
+          <db:tr><db:td>P13</db:td><db:td>Remedial Actions and Supervisory Measures</db:td><db:td>PENDING</db:td></db:tr>
+          <db:tr><db:td>P14</db:td><db:td>Home/Host Cooperation</db:td><db:td>PENDING — IR2008 Belgium / KBC Brussels coordination</db:td></db:tr>
+        </db:tbody>
+      </db:informaltable>
+    </db:section>
+
+    <db:section>
+      <db:title>Open Obligations</db:title>
+      <db:informaltable>
+        <db:thead><db:tr><db:th>Obligation</db:th><db:th>Status</db:th><db:th>Due</db:th></db:tr></db:thead>
+        <db:tbody>
+          <db:tr><db:td>Define C12 end date in CLAUDE.md</db:td><db:td>DUE</db:td><db:td>Immediate</db:td></db:tr>
+          <db:tr><db:td>Update BACKLOG.md (84 days stale)</db:td><db:td>DUE</db:td><db:td>Immediate</db:td></db:tr>
+          <db:tr><db:td>Commit/stash 3 dirty repos (DQ-06)</db:td><db:td>DUE</db:td><db:td>End of C12</db:td></db:tr>
+          <db:tr><db:td>Authenticate op; verify Collibra access</db:td><db:td>PENDING</db:td><db:td>End of C12</db:td></db:tr>
+          <db:tr><db:td>Run C12 close DQ audit (independent)</db:td><db:td>PENDING</db:td><db:td>At C12 close</db:td></db:tr>
+        </db:tbody>
+      </db:informaltable>
+    </db:section>
+
+    <!-- SVG: BCBS 239 → DQ mapping network -->
+    <db:mediaobject>
+      <db:imageobject>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300" width="500" height="300">
+          <title>BCBS 239 → DQ Mapping Network</title>
+          <!-- BCBS nodes (left column) -->
+          <rect x="10" y="10" width="80" height="18" fill="#1565C0" rx="3"/>
+          <text x="50" y="23" text-anchor="middle" font-size="8" fill="white">P3 Accuracy</text>
+          <rect x="10" y="35" width="80" height="18" fill="#1565C0" rx="3"/>
+          <text x="50" y="48" text-anchor="middle" font-size="8" fill="white">P5 Timeliness</text>
+          <rect x="10" y="60" width="80" height="18" fill="#1565C0" rx="3"/>
+          <text x="50" y="73" text-anchor="middle" font-size="8" fill="white">P4 Completeness</text>
+          <rect x="10" y="85" width="80" height="18" fill="#1565C0" rx="3"/>
+          <text x="50" y="98" text-anchor="middle" font-size="8" fill="white">P6 Adaptability</text>
+          <rect x="10" y="110" width="80" height="18" fill="#1565C0" rx="3"/>
+          <text x="50" y="123" text-anchor="middle" font-size="8" fill="white">P7 Accuracy(R)</text>
+          <rect x="10" y="135" width="80" height="18" fill="#0277BD" rx="3"/>
+          <text x="50" y="148" text-anchor="middle" font-size="8" fill="white">P2 IT Infra</text>
+          <rect x="10" y="160" width="80" height="18" fill="#0277BD" rx="3"/>
+          <text x="50" y="173" text-anchor="middle" font-size="8" fill="white">P11 Distribution</text>
+          <rect x="10" y="185" width="80" height="18" fill="#0277BD" rx="3"/>
+          <text x="50" y="198" text-anchor="middle" font-size="8" fill="white">P8 Comprehensiveness</text>
+          <rect x="10" y="210" width="80" height="18" fill="#0277BD" rx="3"/>
+          <text x="50" y="223" text-anchor="middle" font-size="8" fill="white">P9 Clarity</text>
+          <rect x="10" y="235" width="80" height="18" fill="#0277BD" rx="3"/>
+          <text x="50" y="248" text-anchor="middle" font-size="8" fill="white">P10 Frequency</text>
+          <rect x="10" y="260" width="80" height="18" fill="#0277BD" rx="3"/>
+          <text x="50" y="273" text-anchor="middle" font-size="8" fill="white">P1 Governance</text>
+          <!-- DQ nodes (right column) — coloured by score -->
+          <rect x="380" y="30" width="110" height="18" fill="#F44336" rx="3"/>
+          <text x="435" y="43" text-anchor="middle" font-size="8" fill="white">DQ-02 Uniqueness LOW</text>
+          <rect x="380" y="55" width="110" height="18" fill="#F44336" rx="3"/>
+          <text x="435" y="68" text-anchor="middle" font-size="8" fill="white">DQ-06 Consistency LOW</text>
+          <rect x="380" y="80" width="110" height="18" fill="#FF9800" rx="3"/>
+          <text x="435" y="93" text-anchor="middle" font-size="8" fill="white">DQ-03 Timeliness LM</text>
+          <rect x="380" y="105" width="110" height="18" fill="#4CAF50" rx="3"/>
+          <text x="435" y="118" text-anchor="middle" font-size="8" fill="white">DQ-01 Completeness M</text>
+          <rect x="380" y="130" width="110" height="18" fill="#4CAF50" rx="3"/>
+          <text x="435" y="143" text-anchor="middle" font-size="8" fill="white">DQ-04 Validity M</text>
+          <rect x="380" y="155" width="110" height="18" fill="#4CAF50" rx="3"/>
+          <text x="435" y="168" text-anchor="middle" font-size="8" fill="white">DQ-05 Accuracy M</text>
+          <rect x="380" y="180" width="110" height="18" fill="#4CAF50" rx="3"/>
+          <text x="435" y="193" text-anchor="middle" font-size="8" fill="white">DQ-07 Integrity M</text>
+          <rect x="380" y="205" width="110" height="18" fill="#4CAF50" rx="3"/>
+          <text x="435" y="218" text-anchor="middle" font-size="8" fill="white">DQ-08 Conformity M</text>
+          <rect x="380" y="230" width="110" height="18" fill="#4CAF50" rx="3"/>
+          <text x="435" y="243" text-anchor="middle" font-size="8" fill="white">DQ-09 Accessibility M</text>
+          <rect x="380" y="255" width="110" height="18" fill="#4CAF50" rx="3"/>
+          <text x="435" y="268" text-anchor="middle" font-size="8" fill="white">DQ-10 Relevance M</text>
+          <!-- Mapping lines (P3→DQ02, DQ05, DQ06, DQ07; P5→DQ03; P4→DQ01; etc.) -->
+          <line x1="90" y1="19" x2="380" y2="39" stroke="#F44336" stroke-width="1" opacity="0.6"/>
+          <line x1="90" y1="19" x2="380" y2="164" stroke="#4CAF50" stroke-width="1" opacity="0.4"/>
+          <line x1="90" y1="19" x2="380" y2="64" stroke="#F44336" stroke-width="1" opacity="0.6"/>
+          <line x1="90" y1="19" x2="380" y2="189" stroke="#4CAF50" stroke-width="1" opacity="0.4"/>
+          <line x1="90" y1="44" x2="380" y2="89" stroke="#FF9800" stroke-width="1.5" opacity="0.7"/>
+          <line x1="90" y1="69" x2="380" y2="114" stroke="#4CAF50" stroke-width="1" opacity="0.4"/>
+          <line x1="90" y1="94" x2="380" y2="214" stroke="#4CAF50" stroke-width="1" opacity="0.4"/>
+          <line x1="90" y1="119" x2="380" y2="164" stroke="#4CAF50" stroke-width="1" opacity="0.4"/>
+          <!-- Legend -->
+          <rect x="150" y="270" width="10" height="8" fill="#F44336"/>
+          <text x="164" y="278" font-size="8" fill="#333">LOW</text>
+          <rect x="190" y="270" width="10" height="8" fill="#FF9800"/>
+          <text x="204" y="278" font-size="8" fill="#333">LOW-MEDIUM</text>
+          <rect x="260" y="270" width="10" height="8" fill="#4CAF50"/>
+          <text x="274" y="278" font-size="8" fill="#333">MEDIUM</text>
+        </svg>
+      </db:imageobject>
+      <db:caption><db:para>BCBS 239 principle-to-DQ dimension mapping. Left: BIS principles (dark blue). Right: DQ dimensions coloured by score (red=LOW, orange=LOW-MEDIUM, green=MEDIUM).</db:para></db:caption>
+    </db:mediaobject>
+  </section>
+
+  <!-- ============================================================
+       SECTION 4: THREE-CLOCK MODEL
+  ============================================================ -->
+  <section id="three-clock">
+    <db:title>Three-Clock Model — Temporal Position 2026-06-18</db:title>
+    <db:para>
+      The Three-Clock Model recognises that different governance objects operate on different timescales.
+      Objects in a single system do not all share the same "current."
+    </db:para>
+    <db:informaltable>
+      <db:thead>
+        <db:tr><db:th>Clock</db:th><db:th>Object Type</db:th><db:th>Timescale</db:th><db:th>Today's State</db:th><db:th>Signal</db:th></db:tr>
+      </db:thead>
+      <db:tbody>
+        <db:tr><db:td>Content (fast)</db:td><db:td>Code, files, pages</db:td><db:td>Hours–days</db:td><db:td>3/5 repos dirty</db:td><db:td>Content ahead of record</db:td></db:tr>
+        <db:tr><db:td>Meta (slow)</db:td><db:td>CLAUDE.md, BACKLOG</db:td><db:td>Weeks–months</db:td><db:td>BACKLOG 84 days stale</db:td><db:td>Governance debt invisible</db:td></db:tr>
+        <db:tr><db:td>Time (organisational)</db:td><db:td>PeriodCodes, calendars</db:td><db:td>Periods</db:td><db:td>C12 active, no end date</db:td><db:td>Scope undefined</db:td></db:tr>
+      </db:tbody>
+    </db:informaltable>
+    <db:para>
+      Calendar alignment for 2026-06-18: Gregorian Late Spring (3 days to Solstice) ·
+      Jalali 29 Khordad 1405 — Bahar, 2 days to Tabestan · Hijri 3 Muharram 1448 AH —
+      Islamic New Year 3 days old. All three systems at transition boundaries simultaneously.
+    </db:para>
+  </section>
+
+  <!-- ============================================================
+       SECTION 5: KHCAL
+  ============================================================ -->
+  <section id="khcal">
+    <db:title>KHCal — Multi-Calendar Alignment</db:title>
+    <db:informaltable>
+      <db:thead><db:tr><db:th>Calendar</db:th><db:th>Date</db:th><db:th>Season / Quarter</db:th></db:tr></db:thead>
+      <db:tbody>
+        <db:tr><db:td>Gregorian</db:td><db:td>2026-06-18</db:td><db:td>Late Spring — Solstice Jun 21</db:td></db:tr>
+        <db:tr><db:td>Jalali (Solar Hijri)</db:td><db:td>29 Khordad 1405</db:td><db:td>Bahar (بهار) — Tabestan begins 1 Tir (Jun 22)</db:td></db:tr>
+        <db:tr><db:td>Hijri Qamari (Lunar)</db:td><db:td>~3 Muharram 1448 AH</db:td><db:td>Q1 Awwal al-ʿĀm · Raʾs al-Sanah Jun 16</db:td></db:tr>
+        <db:tr><db:td>Organisational</db:td><db:td>PeriodCode C12</db:td><db:td>Subscriber Import — active</db:td></db:tr>
+      </db:tbody>
+    </db:informaltable>
+    <db:para>JDN: 2461210. Three-calendar triple-boundary convergence — rare alignment of three "new beginnings."</db:para>
+    <db:para>Source: <db:code>~/ws/today/KHCal.txt</db:code></db:para>
+  </section>
+
+  <!-- ============================================================
+       SECTION 6: COLLIBRA DATA CATEGORIES
+  ============================================================ -->
+  <section id="collibra-categories">
+    <db:title>Collibra Data Category Hierarchy</db:title>
+    <db:para>
+      Environment: <db:code>lutino.collibra.com</db:code>. To fetch live categories:
+    </db:para>
+    <db:programlisting>
+eval $(op signin)
+op item get "lutino.collibra.com" --fields username,password
+curl -u "$USER:$PASS" \
+  "https://lutino.collibra.com/rest/2.0/assets?typePublicId=00000000-0000-0000-0001-000400000001"
+    </db:programlisting>
+    <db:para>Standard hierarchy (placeholder — refresh from API after <db:code>op signin</db:code>):</db:para>
+    <db:itemizedlist>
+      <db:listitem><db:para>Personal Data: Biometric · Financial · Health · Behavioural</db:para></db:listitem>
+      <db:listitem><db:para>Financial Data: Risk Data (BCBS 239) · Market Data · Reference Data</db:para></db:listitem>
+      <db:listitem><db:para>Operational Data: Process Data · Event Data · Log Data</db:para></db:listitem>
+      <db:listitem><db:para>Metadata: Lineage · Governance · Technical</db:para></db:listitem>
+    </db:itemizedlist>
+  </section>
+
+  <!-- ============================================================
+       SECTION 7: SINGINE × SILKPAGE PIPELINE
+  ============================================================ -->
+  <section id="pipeline">
+    <db:title>Singine × SilkPage Pipeline</db:title>
+    <db:para>
+      The BCBS 239 notebook (<db:code>bcbs239-dq-assessment.ipynb</db:code>) bootstraps
+      <db:code>contract_model</db:code>, <db:code>temporal</db:code>, <db:code>rdf_ontology</db:code>,
+      and <db:code>collibra_translator</db:code> from the Singine Python SDK. Cell 15 writes
+      SilkPage-compatible XML to <db:code>~/ws/today/singine-bcbs239-notebook-output.xml</db:code>.
+      Cell 17 writes the BCBS 239 certificate to
+      <db:code>~/ws/today/bcbs239-certificate-2026-06-18.txt</db:code>.
+    </db:para>
+    <db:para>
+      The SilkPage XSLT template (<db:code>singine-bcbs239-notebook.xml</db:code>) supports four
+      named output modes: <db:code>docbook</db:code>, <db:code>skos</db:code>,
+      <db:code>dcat</db:code>, <db:code>calendar</db:code>. The RDF/XML subgraph projection is at
+      <db:code>~/ws/ai/data-and-ai-governance-subgraph.xml</db:code>.
+    </db:para>
+    <db:para>
+      Logseq graph: <db:code>~/ws/ai/pages/</db:code> — 7 DAIG pages all cross-linked.
+      Day-roll script: <db:code>~/ws/td/day-roll.sh</db:code> — regenerates KHCal and assessment
+      stubs on day boundary.
+    </db:para>
+  </section>
+
+</webpage>

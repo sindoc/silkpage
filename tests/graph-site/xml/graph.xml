@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graph title="Start">
+  <node id="code" title="Code" short="Code" />
+  <node id="definitions" title="Definitions" short="Definitions" />
+  <node id="facts" title="Facts" short="Facts" code="FACT" />
+  <node id="group" title="Group" short="Group" />
+  <node id="group.inner.leaf" title="Group/Inner/Leaf" short="Leaf" />
+  <node id="headings" title="Headings" short="Headings" />
+  <node id="inline" title="Inline" short="Inline" />
+  <node id="links" title="Links" short="Links" />
+  <node id="lists" title="Lists" short="Lists" />
+  <node id="placeholder" title="Placeholder" short="Placeholder" />
+  <node id="start" title="Start" short="Start" />
+  <node id="table" title="Table" short="Table" code="TABL" />
+  <node id="بهار-نو" title="بهار نو" short="بهار نو" />
+  <edge from="definitions" to="table" />
+  <edge from="facts" to="table" />
+  <edge from="links" to="table" />
+  <edge from="links" to="group.inner.leaf" />
+  <edge from="links" to="group" />
+  <edge from="lists" to="table" />
+  <edge from="placeholder" to="facts" />
+  <edge from="start" to="headings" />
+  <edge from="start" to="lists" />
+  <edge from="start" to="definitions" />
+  <edge from="start" to="بهار-نو" />
+  <edge from="table" to="lists" />
+  <edge from="بهار-نو" to="start" />
+</graph>
