@@ -74,6 +74,14 @@
             <title>User Guide</title>
             <summary>SilkPage User Guide</summary>
          </tocentry>
+         <tocentry page="docs/how-it-is-made.xml"
+                   id="howItIsMade"
+                   dir="docs/how-it-is-made/"
+                   filename="index.html"
+                   tocskip="0">
+            <title>How This Website Is Made</title>
+            <summary>From XML files to the pages you are reading</summary>
+         </tocentry>
          <tocentry page="docs/audio.xml"
                    id="audioElement"
                    dir="docs/audio/"

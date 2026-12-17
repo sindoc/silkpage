@@ -1,0 +1,150 @@
+<?xml version="1.0"?>
+<webpage id="howItIsMade">
+  <config param="rcsdate" value="$Date: 2026-12-18 12:00:00 $"/>
+  <head>
+    <title>How This Website Is Made</title>
+    <summary>From XML files to the pages you are reading</summary>
+    <keywords>SilkPage, Build, XML, XSLT, XProc, CSS, Theme</keywords>
+  </head>
+
+  <para>
+    Every page on this website, including this one, is an <acronym>XML</acronym>
+    file. One command turns those files into <acronym>HTML</acronym>, adds the
+    menus and the design, and writes a directory that any web server can serve.
+  </para>
+
+  <mediaobject>
+    <imageobject><imagedata fileref="../../img/how-it-is-made.svg" width="420" depth="436"/></imageobject>
+    <textobject><phrase>Step 1 turns layout.xml into autolayout.xml. Step 2 combines autolayout.xml with the XML pages and makes the HTML pages. Step 3 adds CSS, images and sources, and the result is dist/website.</phrase></textobject>
+  </mediaobject>
+
+  <section id="sources">
+    <title>What goes in</title>
+    <para>
+      The sources are in <filename>www/silkpage.markupware.com</filename>.
+    </para>
+    <variablelist>
+      <varlistentry>
+        <term><filename>src/xml/en/**/*.xml</filename></term>
+        <listitem><para>
+          The content, one file per page, in DocBook: sections, lists, tables
+          and links. A page says what its parts are, and nothing about how they
+          look.
+        </para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term><filename>src/xml/en/layout.xml</filename></term>
+        <listitem><para>
+          The map of the site. It lists the pages, their order in the menu, and
+          the address each one gets.
+        </para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term><filename>build.properties</filename></term>
+        <listitem><para>
+          Names the theme. This site uses <literal>modern26</literal>.
+        </para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term><filename>core/src/xsl/modern26</filename> and <filename>core/src/css/modern26</filename></term>
+        <listitem><para>
+          The theme, in two halves with the same name. The
+          <acronym>XSLT</acronym> half decides which HTML each element becomes.
+          The <acronym>CSS</acronym> half decides how that HTML looks.
+        </para></listitem>
+      </varlistentry>
+    </variablelist>
+  </section>
+
+  <section id="steps">
+    <title>What the build does</title>
+    <orderedlist>
+      <listitem><para>
+        <emphasis role="strong">It completes the map.</emphasis> XML Calabash runs
+        the pipeline in <filename>build.xpl</filename>. The first step reads
+        <filename>layout.xml</filename>, opens every page it lists, and writes
+        <filename>autolayout.xml</filename>: the same map, with each page's
+        title and summary filled in. The menus and the
+        <olink targetdoc="sitemap">site map</olink> come from this file.
+      </para></listitem>
+      <listitem><para>
+        <emphasis role="strong">It makes the pages.</emphasis> Saxon 6.5.3 applies
+        the XSLT theme and writes one HTML file for each page on the map. Links
+        between pages use a page's id, so they keep working when its address
+        changes. A link to an id that is not on the map stops the build.
+      </para></listitem>
+      <listitem><para>
+        <emphasis role="strong">It adds the rest.</emphasis>
+        <filename>build.sh</filename> copies the CSS theme, the images, the
+        <acronym>RDF</acronym> files, and the XML source of every page.
+      </para></listitem>
+    </orderedlist>
+    <para>
+      All of this happens in a temporary directory. The finished site is copied
+      to <filename>dist/website</filename> at the end, so a failed build leaves
+      the previous one in place.
+    </para>
+  </section>
+
+  <section id="try">
+    <title>Build it yourself</title>
+    <para>
+      You need Java and a copy of the
+      <ulink url="https://github.com/sindoc/silkpage">SilkPage repository</ulink>.
+      Run these commands in its top directory. The first one downloads the
+      <acronym>XML</acronym> tools, and you only need it once.
+    </para>
+    <programlisting>make website-tools
+bin/silkpage build</programlisting>
+    <para>
+      To build the site and look at it in a browser, use
+      <command>serve</command>, which also needs Singine. It serves the site at
+      <literal>http://localhost:4250/</literal>.
+    </para>
+    <programlisting>bin/silkpage serve site=www/silkpage.markupware.com</programlisting>
+  </section>
+
+  <section id="add">
+    <title>Add a page</title>
+    <para>
+      Write the page, for example <filename>src/xml/en/docs/hello.xml</filename>:
+    </para>
+    <programlisting>&lt;webpage id="hello"&gt;
+  &lt;head&gt;
+    &lt;title&gt;Hello&lt;/title&gt;
+    &lt;summary&gt;A first page&lt;/summary&gt;
+  &lt;/head&gt;
+  &lt;para&gt;Good morning.&lt;/para&gt;
+&lt;/webpage&gt;</programlisting>
+    <para>
+      Put it on the map, inside the entry for <filename>docs/index.xml</filename>
+      in <filename>layout.xml</filename>:
+    </para>
+    <programlisting>&lt;tocentry page="docs/hello.xml" dir="hello" filename="index.html"/&gt;</programlisting>
+    <para>
+      Build again. The page is at <literal>docs/hello/</literal>, and the menus
+      and the site map already list it.
+    </para>
+  </section>
+
+  <section id="theme">
+    <title>Change the design</title>
+    <para>
+      The content stays the same when the theme changes. To see this site in the
+      older <literal>ala</literal> theme, name it for one build:
+    </para>
+    <programlisting>bin/silkpage build --theme ala --out /tmp/silkpage-ala</programlisting>
+  </section>
+
+  <section id="graph">
+    <title>Websites from a Logseq graph</title>
+    <para>
+      SilkPage can also start from notes. Singine reads the public pages of a
+      Logseq graph and writes them as a map and DocBook pages. A separate
+      stylesheet, <filename>templates/graph-site/graph-site.xsl</filename>, then
+      makes the website. It keeps the HTML, CSS and JavaScript of each DocBook
+      pattern side by side.
+    </para>
+    <programlisting>bin/silkpage graph <replaceable>path/to/graph</replaceable></programlisting>
+  </section>
+</webpage>
