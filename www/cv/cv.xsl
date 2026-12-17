@@ -264,10 +264,7 @@
     <div class="two-col" style="margin-top:6mm">
       <div>
         <h2>Education</h2>
-        <xsl:for-each select="education/degree">
-          <p><strong><xsl:value-of select="level"/>, <xsl:value-of select="field"/></strong></p>
-          <p style="font-size:8.5pt;color:#3a3a5c"><xsl:value-of select="institution"/> · <xsl:value-of select="year"/></p>
-        </xsl:for-each>
+        <xsl:apply-templates select="education/institution"/>
 
         <h2 style="margin-top:5mm">Certifications</h2>
         <ul style="padding-left:0;list-style:none">

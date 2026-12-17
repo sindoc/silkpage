@@ -27,7 +27,7 @@
     <foaf:img-alt>Sina K. Heshmati — gravatar.com/sindoc</foaf:img-alt>
     <schema:homeLocation>London, UK</schema:homeLocation>
     <schema:email>sina@khakbaz.com</schema:email>
-    <foaf:homepage>sina.khakbaz.com</foaf:homepage>
+    <foaf:homepage>khakbaz.com/sina</foaf:homepage>
     <sg:telegram>t.me/surenkierkegaard</sg:telegram>
     <sg:collibra-profile>lutino.collibra.com</sg:collibra-profile>
     <sg:gravatar>gravatar.com/sindoc</sg:gravatar>
@@ -188,14 +188,69 @@
 
   <!-- ── Education ─────────────────────────────────────────────────────────── -->
   <education>
-    <degree>
-      <level>Master's</level>
-      <field>Logic, Philosophy &amp; Linguistics</field>
-      <institution>Vrije Universiteit Brussel (VUB)</institution>
-      <location>Brussels, Belgium</location>
+
+    <institution
+      schema:name="Vrije Universiteit Brussel (VUB)"
+      foaf:homepage="https://www.vub.be"
+      schema:address="Brussels, Belgium"
+      dcterms:description="Alma mater; Computer Science programme 2008–2012. Close ties maintained from London."
+    >
+      <programme>Computer Science</programme>
       <start>2008</start>
       <end>2012</end>
-    </degree>
+      <relationship>alma-mater</relationship>
+      <courses>
+        <course>Algorithms and Data Structures</course>
+        <course>Algorithms and Data Structures (Advanced)</course>
+        <course>Artificial Intelligence</course>
+        <course>Calculus</course>
+        <course>Computer Systems</course>
+        <course>Databases, Relational Algebra, and SQL</course>
+        <course>Discrete Mathematics</course>
+        <course>Distributed Systems</course>
+        <course>Information Systems</course>
+        <course>Introduction to Economy</course>
+        <course>Introduction to Statistics</course>
+        <course>Linear Algebra</course>
+        <course>Logic and Lambda-calculus</course>
+        <course>Machine Learning</course>
+        <course>Multi-paradigm C++ Programming</course>
+        <course>Object-oriented Modeling Techniques</course>
+        <course>Software Engineering</course>
+        <course>Structure and Interpretation of Computer Programs</course>
+        <course>Structure and Interpretation of Computer Programs (Advanced)</course>
+        <course>Theory of Computation</course>
+        <course>Wavelet and Fractal Image Compression</course>
+      </courses>
+    </institution>
+
+    <institution
+      schema:name="Université Libre de Bruxelles (ULB)"
+      foaf:homepage="https://www.ulb.be"
+      schema:address="Brussels, Belgium"
+      dcterms:description="Sister institution to VUB in the Brussels academic community."
+    >
+      <relationship>affiliated</relationship>
+    </institution>
+
+    <institution
+      schema:name="University of Warwick"
+      foaf:homepage="https://warwick.ac.uk"
+      schema:address="Coventry, UK"
+      dcterms:description="Partner institution to VUB; ongoing ties maintained from London."
+    >
+      <relationship>partner</relationship>
+    </institution>
+
+    <institution
+      schema:name="Massachusetts Institute of Technology (MIT)"
+      foaf:homepage="https://mit.edu"
+      schema:address="Cambridge, MA, USA"
+      dcterms:description="MIT Fintech: Future Commerce online programme."
+    >
+      <relationship>certification</relationship>
+    </institution>
+
   </education>
 
   <!-- ── Certifications ────────────────────────────────────────────────────── -->
