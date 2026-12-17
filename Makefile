@@ -1,4 +1,6 @@
-.PHONY: help status check docs-html docs-clean website-preview core-dist test-case-01
+.PHONY: help status check docs-html docs-clean website-preview core-dist test-case-01 \
+        graph-site test-graph-site saxon website-tools \
+        wp-deliver wp-deliver-dir
 
 help:
 	@printf "silkpage commands:\n"
@@ -9,6 +11,12 @@ help:
 	@printf "  make website-preview Run the Ant-based site preview if ant is installed\n"
 	@printf "  make core-dist       Run the Ant-based core dist target if ant is installed\n"
 	@printf "  make test-case-01    Run the first audio feature regression test\n"
+	@printf "  make website-tools   Download XML Calabash and the DocBook stylesheets for build.sh\n"
+	@printf "  make graph-site GRAPH=<dir>  Build a website from a Logseq graph (default ~/ws/ai)\n"
+	@printf "  make saxon           Download the XSLT 3.0 processor that graph-site needs\n"
+	@printf "  make test-graph-site Follow Logseq pages through DocBook, HTML, CSS and JavaScript\n"
+	@printf "  make wp-deliver      Build the site and publish it into the singine WordPress (/silkpage/)\n"
+	@printf "  make wp-deliver-dir SRC=<dir>  Publish an existing HTML dir into WordPress\n"
 
 status:
 	git status -sb
@@ -43,3 +51,51 @@ core-dist:
 
 test-case-01:
 	bash tests/test-case-01-audio.sh
+
+# What build.sh needs, from the projects' own releases. Existing copies are kept.
+GITHUB = https://github.com
+website-tools:
+	mkdir -p tools/download
+	cd tools/download && curl -fsSLO $(GITHUB)/ndw/xmlcalabash1/releases/download/1.5.7-120/xmlcalabash-1.5.7-120.zip \
+		&& curl -fsSLO "$(GITHUB)/docbook/xslt10-stylesheets/releases/download/snapshot%2F2020-06-03/docbook-xsl-snapshot.zip"
+	cd tools/download && printf '%s  %s\n' \
+		40a932910f36e78b445bd756acb405155d39b98541091298c0cf4971895cb8c3 xmlcalabash-1.5.7-120.zip \
+		90299dcb7ec71f29695588fea4f4148666456d7abfe9cb06f9496fa441127b37 docbook-xsl-snapshot.zip | shasum -a 256 -c
+	test -d tools/calabash || { unzip -q tools/download/xmlcalabash-1.5.7-120.zip -d tools/download \
+		&& mv tools/download/xmlcalabash-1.5.7-120 tools/calabash; }
+	test -d tools/docbook-xsl || { unzip -q tools/download/docbook-xsl-snapshot.zip -d tools/download \
+		&& mv tools/download/docbook-xsl-snapshot tools/docbook-xsl; }
+	rm -r tools/download
+
+GRAPH ?= $(HOME)/ws/ai
+
+# Saxon-HE (MPL 2.0) and the one library it needs, from Maven Central
+MAVEN = https://repo1.maven.org/maven2
+saxon:
+	mkdir -p tools/saxon
+	cd tools/saxon && curl -fsSO $(MAVEN)/net/sf/saxon/Saxon-HE/12.10/Saxon-HE-12.10.jar \
+		&& curl -fsSO $(MAVEN)/org/xmlresolver/xmlresolver/5.3.3/xmlresolver-5.3.3.jar
+	cd tools/saxon && printf '%s  %s\n' \
+		b571af282f25d7301059f788b9a149aab8b5cdc14ef3d212dc5425d3dcbb9a97 Saxon-HE-12.10.jar \
+		1fe4d5b92f708dcdb82dbce12919e0171e6b5ca62c6dca6220483625098feb5f xmlresolver-5.3.3.jar | shasum -a 256 -c
+
+graph-site:
+	bin/silkpage graph "$(GRAPH)"
+
+test-graph-site:
+	python3 tests/graph-site/test_graph_site.py
+
+# ── Delivery to WordPress (executed by singine) ───────────────────────────────
+# silkpage produces the content; `singine wp` runs WordPress and places it.
+#   make wp-deliver                      build dist/website, publish at /silkpage/
+#   make wp-deliver-dir SRC=www/lutino.io WP_PATH=lutino
+
+WP_PATH ?= silkpage
+
+wp-deliver:
+	./build.sh
+	singine wp publish dist/website --path $(WP_PATH)
+
+wp-deliver-dir:
+	@test -n "$(SRC)" || { echo "usage: make wp-deliver-dir SRC=<html dir> [WP_PATH=name]"; exit 1; }
+	singine wp publish $(SRC) --path $(WP_PATH)
