@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="done">
+  <head>
+    <title>Done</title>
+    <summary>Topics that are done. A recurring topic is never here: it comes back.</summary>
+  </head>
+  <?hub done?>
+</webpage>

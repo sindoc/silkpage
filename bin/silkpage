@@ -26,6 +26,8 @@
 #                                  holds several sites, list a command for each
 #   silkpage request TOPIC ACTION  write a request for `singine mandate`
 #   silkpage render < XML > HTML   render what singine answers as one HTML file
+#   silkpage feed add URL          follow an RSS or Atom feed; read it in the
+#                                  Decision Hub under Feeds (silkpage feed --help)
 #   silkpage message COMMAND       send signed messages and read the inbox; see
 #                                  silkpage message --help
 #
@@ -205,7 +207,7 @@ case $command in
 			*site=*) cmd_serve_site "$@" ;;
 			*) cmd_governance serve "$@" ;;
 		esac ;;
-	request|render|message) cmd_governance "$command" "$@" ;;
+	request|render|message|feed) cmd_governance "$command" "$@" ;;
 	-h|--help|help) usage ;;
 	*) echo "silkpage: unknown command '$command'" >&2; usage ;;
 esac
