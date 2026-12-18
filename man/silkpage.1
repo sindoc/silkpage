@@ -19,6 +19,9 @@ silkpage \- XML-based web publishing framework (MarkupWare)
 .PP
 .B silkpage patterns
 .PP
+.B silkpage commit
+[\fIOUT\fR] [\fIPLAN-OPTIONS\fR]
+.PP
 .B silkpage serve
 \fBsite=\fR\fIDIR\fR [\fBport=\fR\fIN\fR] [\fBtheme=\fR\fINAME\fR]
 .SH DESCRIPTION
@@ -92,6 +95,31 @@ List the DocBook patterns of
 .IR graph-site.xsl ,
 each with the HTML, CSS and JavaScript it becomes.
 .TP
+.B commit
+Write the Code to Commit site: what is waiting to be committed and pushed in
+each repository of the workspace, in which order the pull requests go, and why.
+.BR "singine commit plan"
+looks at the repositories and writes
+.IR OUT/xml/plan.xml ;
+.I templates/code-to-commit/code-to-commit.xsl
+turns it, with the workspace file (DOAP) and the kinds of finding (SKOS),
+into
+.I OUT/index.html
+and one page per repository.
+.I OUT
+defaults to
+.IR dist/code-to-commit .
+Other options go to
+.BR "singine commit plan" ,
+for example
+.B --test
+to run each repository's tests, or
+.B --repo
+.I DIR
+for one repository.
+Needs Java and Saxon
+.RB ( "make saxon" ).
+.TP
 .B serve site=\fIDIR\fR
 Build the site in
 .I DIR
@@ -145,6 +173,7 @@ Defaults to the directory containing the
 launcher script.
 .SH SEE ALSO
 .BR singine (1),
+.BR singine-commit (1),
 .BR silkpage-build (1),
 .BR xmllint (1)
 .SH AUTHORS

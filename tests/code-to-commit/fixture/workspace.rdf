@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:doap="http://usefulinc.com/ns/doap#"
+         xmlns:dcterms="http://purl.org/dc/terms/"
+         xmlns:sc="urn:singine:commit#">
+  <doap:Project rdf:about="https://github.com/me/engine">
+    <doap:name>engine</doap:name>
+    <doap:shortdesc>Runs the work</doap:shortdesc>
+    <sc:path>/work/engine</sc:path>
+  </doap:Project>
+  <doap:Project rdf:about="https://github.com/me/site">
+    <doap:name>site</doap:name>
+    <doap:shortdesc>Pages from what the engine prepares</doap:shortdesc>
+    <sc:path>/work/site</sc:path>
+    <dcterms:requires rdf:resource="https://github.com/me/engine"/>
+  </doap:Project>
+</rdf:RDF>

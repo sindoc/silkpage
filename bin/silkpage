@@ -11,6 +11,11 @@
 #                                  `singine logseq export-docbook`. GRAPH may also
 #                                  be a directory that command wrote.
 #                                  (default OUT: dist/NAME-OF-GRAPH)
+#   silkpage commit [OUT] [OPTIONS]
+#                                  ask singine what to commit and push across the
+#                                  repositories, and write the Code to Commit site
+#                                  (default OUT: dist/code-to-commit). OPTIONS go to
+#                                  `singine commit plan`, e.g. --test or --repo DIR
 #   silkpage patterns              list the DocBook patterns a graph site is made
 #                                  from, each with its HTML, CSS and JavaScript
 #   silkpage serve [DIR]           serve the Decision Hub, and the documents in DIR
@@ -30,10 +35,11 @@ set -eu
 
 SILKPAGE_HOME=${SILKPAGE_HOME:-$(cd "$(dirname "$0")/.." && pwd)}
 REVIEW_TEMPLATES="$SILKPAGE_HOME/templates/photo-review"
+COMMIT_TEMPLATES="$SILKPAGE_HOME/templates/code-to-commit"
 GRAPH_TEMPLATES="$SILKPAGE_HOME/templates/graph-site"
 
 usage() {
-	sed -n '2,28s/^# \{0,1\}//p' "$0" >&2
+	awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0" >&2
 	exit 2
 }
 
@@ -51,13 +57,34 @@ cmd_review() {
 	echo "silkpage: wrote $out" >&2
 }
 
-# XSLT 3.0: graph-site.xsl holds the HTML, CSS and JavaScript of every pattern.
-graph_xslt() {
+# XSLT 3.0, with Saxon-HE from tools/saxon
+saxon() {
 	command -v java >/dev/null || { echo "silkpage: java not found" >&2; exit 1; }
 	ls "$SILKPAGE_HOME"/tools/saxon/Saxon-HE-*.jar >/dev/null 2>&1 ||
 		{ echo "silkpage: Saxon is missing; run: make -C $SILKPAGE_HOME saxon" >&2; exit 1; }
-	java -cp "$SILKPAGE_HOME/tools/saxon/*" net.sf.saxon.Transform \
-		-xsl:"$GRAPH_TEMPLATES/graph-site.xsl" "$@"
+	java -cp "$SILKPAGE_HOME/tools/saxon/*" net.sf.saxon.Transform "$@"
+}
+
+# graph-site.xsl holds the HTML, CSS and JavaScript of every pattern.
+graph_xslt() {
+	saxon -xsl:"$GRAPH_TEMPLATES/graph-site.xsl" "$@"
+}
+
+# singine looks at the repositories; code-to-commit.xsl makes the pages.
+cmd_commit() {
+	out=$SILKPAGE_HOME/dist/code-to-commit
+	case ${1:-} in ""|-*) ;; *) out=$1; shift ;; esac
+	if [ -d "$out" ] && [ -n "$(ls -A "$out")" ] && [ ! -f "$out/xml/plan.xml" ]; then
+		echo "silkpage: $out holds files that are not a Code to Commit site; choose another directory" >&2
+		exit 1
+	fi
+	command -v singine >/dev/null || { echo "silkpage: singine not found; it looks at the repositories" >&2; exit 1; }
+	rm -rf "$out/xml" "$out/repo"
+	mkdir -p "$out"
+	singine commit plan --out "$out/xml" "$@" >&2 || exit 1
+	saxon -s:"$out/xml/plan.xml" -xsl:"$COMMIT_TEMPLATES/code-to-commit.xsl" -o:"$out/index.html" || exit 1
+	cp "$COMMIT_TEMPLATES/code-to-commit.css" "$COMMIT_TEMPLATES/code-to-commit.js" "$out/"
+	echo "silkpage: wrote $out/index.html" >&2
 }
 
 # Builds next to OUT and swaps at the end, so a failed build leaves the old site
@@ -172,6 +199,7 @@ case $command in
 	review) cmd_review "$@" ;;
 	graph)  cmd_graph "$@" ;;
 	patterns) graph_xslt -it:patterns ;;
+	commit) cmd_commit "$@" ;;
 	serve)
 		case "$*" in
 			*site=*) cmd_serve_site "$@" ;;
