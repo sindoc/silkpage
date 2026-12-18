@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="sources">
+  <head>
+    <title>Sources</title>
+    <summary>Items from your feeds, Dropbox's 00-RAW among them, that could become topics. Make a topic of what needs attention; set the rest aside.</summary>
+  </head>
+  <?hub sources?>
+</webpage>

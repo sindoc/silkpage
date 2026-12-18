@@ -2,7 +2,7 @@
 <webpage xmlns:db="http://docbook.org/ns/docbook" id="home">
   <head>
     <title>Topics</title>
-    <summary>What has a mandate now, what is waiting for one, and what was done.</summary>
+    <summary>The topics that need your attention, the ones coming back, and the ones waiting for a mandate. Open a topic to move it forward: it ends done, or done for now if it recurs.</summary>
   </head>
   <?hub topics?>
   <?hub results?>

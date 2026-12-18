@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="kafka">
+  <head>
+    <title>Kafka</title>
+    <summary>Records on the Kafka topics singine reads. Open one to bring it to a decision.</summary>
+  </head>
+  <?hub kafka?>
+</webpage>

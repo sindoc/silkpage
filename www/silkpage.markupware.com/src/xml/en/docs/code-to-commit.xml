@@ -1,0 +1,284 @@
+<?xml version="1.0"?>
+<webpage id="codeToCommit">
+  <config param="rcsdate" value="$Date: 2026-12-18 12:00:00 $"/>
+  <head>
+    <title>Code to Commit</title>
+    <summary>How work gets from several repositories to GitHub, in the right order</summary>
+    <keywords>SilkPage, Singine, Git, GitHub, Pull Request, Commit, Workspace</keywords>
+  </head>
+
+  <para>
+    Work often spans several repositories, and one of them can need another:
+    SilkPage calls commands that Singine adds. Code to Commit shows, on one
+    page, what is waiting in every repository, which pull request has to go
+    first, and anything worth a look before it is pushed. Then it opens the pull
+    requests in that order, and each one names the others it depends on.
+  </para>
+
+  <mediaobject>
+    <imageobject><imagedata fileref="../../img/code-to-commit.svg" width="440" depth="560"/></imageobject>
+    <textobject><phrase>Five steps: 1 commit with git in each repository, on a branch. 2 plan: silkpage commit asks singine commit plan, which reads workspace.rdf. 3 look and decide on the Code to Commit page. 4 open the pull requests with singine commit pr, in order. 5 merge on GitHub, or with singine commit merge.</phrase></textobject>
+  </mediaobject>
+
+  <section id="who">
+    <title>Who does what</title>
+    <variablelist>
+      <varlistentry>
+        <term>Git</term>
+        <listitem><para>
+          Makes the commits. Nothing here writes a commit for you: a commit
+          says what a change is, and that is decided by whoever made it.
+        </para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Singine (<command>singine commit</command>)</term>
+        <listitem><para>
+          Does the work. It looks at every repository and writes the plan, then
+          pushes, opens and merges pull requests, and keeps their links to each
+          other up to date. It checks each step against the plan first.
+        </para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>SilkPage (<command>silkpage commit</command>)</term>
+        <listitem><para>
+          Shows the plan as the Code to Commit page. It runs
+          <command>singine commit plan</command> for you.
+        </para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>You</term>
+        <listitem><para>
+          Decide, on the page, and approve the pull requests on GitHub.
+        </para></listitem>
+      </varlistentry>
+    </variablelist>
+  </section>
+
+  <section id="routine">
+    <title>The routine, command by command</title>
+    <orderedlist>
+      <listitem>
+        <para><emphasis role="strong">Commit</emphasis>, in the repository you changed, on a branch.
+          Never on the default branch: a pull request needs a branch of its own.</para>
+        <programlisting>cd ~/ws/ai
+git switch -c feat/my-change
+git add -A
+git commit</programlisting>
+      </listitem>
+      <listitem>
+        <para><emphasis role="strong">Plan</emphasis>, from the SilkPage repository. This looks at
+          every repository in the workspace and writes the page. Add
+          <option>--test</option> to run each repository's tests too, or
+          <option>--repo</option> <replaceable>DIR</replaceable> to look at one only.</para>
+        <programlisting>cd ~/ws/silkpage/main/silkpage
+silkpage commit</programlisting>
+      </listitem>
+      <listitem>
+        <para><emphasis role="strong">Look</emphasis> at the page:
+          <filename>dist/code-to-commit/index.html</filename>. To serve it:</para>
+        <programlisting>singine serve --port 4244 --webroot dist/code-to-commit</programlisting>
+      </listitem>
+      <listitem>
+        <para><emphasis role="strong">Open the pull requests</emphasis>, one command per
+          repository, in the order the page gives. Without <option>--yes</option> the
+          command only prints what it would do.</para>
+        <programlisting>P=dist/code-to-commit/xml/plan.xml
+singine commit pr ai --plan $P
+singine commit pr ai --plan $P --yes --title "What the change is"</programlisting>
+      </listitem>
+      <listitem>
+        <para><emphasis role="strong">Merge</emphasis>: approve and merge on GitHub, or from the
+          terminal. Again, without <option>--yes</option> it only says what it would do.</para>
+        <programlisting>singine commit merge ai --plan $P --yes</programlisting>
+      </listitem>
+    </orderedlist>
+    <para>
+      The plan is a snapshot. If you commit anything after step 2, make the plan
+      again: <command>pr</command> and <command>merge</command> refuse a
+      repository that is no longer as the page showed it.
+    </para>
+  </section>
+
+  <section id="page">
+    <title>Reading the page</title>
+    <para>
+      The first page lists the repositories with work, numbered in the order to
+      push them. Each one gets a verdict:
+    </para>
+    <table id="verdicts" frame="none">
+      <title>Verdicts</title>
+      <tgroup cols="3">
+        <thead>
+          <row><entry>Verdict</entry><entry>Means</entry><entry>What to do</entry></row>
+        </thead>
+        <tbody>
+          <row><entry>Ready</entry><entry>Nothing found to worry about.</entry><entry>Follow its steps.</entry></row>
+          <row><entry>Look first</entry><entry>Personal data, a sensitive term, a large, generated or ignored file, failing checks, or failing tests.</entry><entry>Open its page and read the findings. Often it is fine.</entry></row>
+          <row><entry>Blocked</entry><entry>A secret, a file that usually holds one, or a conflict with the base branch.</entry><entry>Fix it first. <command>pr</command> refuses until then.</entry></row>
+          <row><entry>Pull request open</entry><entry>Everything is pushed and its pull request is open.</entry><entry>Approve or merge it.</entry></row>
+          <row><entry>Nothing to do</entry><entry>No changes that are not on its base already.</entry><entry>Nothing.</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <para>
+      Each repository has a page of its own. From top to bottom it shows:
+    </para>
+    <variablelist>
+      <varlistentry>
+        <term>Facts</term>
+        <listitem><para>
+          The branch you are on, and its base: the branch its pull request
+          goes into. The base is the default branch, unless your branch builds
+          on another one whose pull request is still open. It also says whether
+          your commits would conflict with the base.
+        </para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Needs and Needed by</term>
+        <listitem><para>
+          The repositories it depends on and those that depend on it, with the
+          lines of code that show why.
+        </para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Steps</term>
+        <listitem><para>
+          What is left, with the commands to copy.
+        </para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Findings, Commits, Files</term>
+        <listitem><para>
+          Each file with its diff. A finding links to its file, the file to its
+          findings, a commit to its files, and a file to its commit.
+        </para></listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Kept out on purpose</term>
+        <listitem><para>
+          Files that the workspace file keeps off GitHub. They are shown, and
+          nothing else is done with them.
+        </para></listitem>
+      </varlistentry>
+    </variablelist>
+  </section>
+
+  <section id="order">
+    <title>Repositories that need each other</title>
+    <para>
+      A repository needs another one in two cases:
+    </para>
+    <itemizedlist>
+      <listitem><para>
+        <emphasis role="strong">Declared:</emphasis> the workspace file says so,
+        for example that SilkPage requires Singine.
+      </para></listitem>
+      <listitem><para>
+        <emphasis role="strong">Detected:</emphasis> its new lines call a command
+        that only the other one's unmerged changes add. When SilkPage's
+        <filename>bin/silkpage</filename> started to call
+        <command>singine commit plan</command>, the plan noticed that
+        <literal>commit</literal> was new in Singine. It shows those lines as
+        evidence. Commands that already exist do not count.
+      </para></listitem>
+    </itemizedlist>
+    <para>
+      The page lists each repository after the ones it needs.
+      <command>singine commit pr</command> refuses to go out of order, and
+      <command>singine commit merge</command> refuses to merge before the pull
+      requests it needs are merged. In the pull requests, a block of links ties
+      both ends together. It is kept up to date, never repeated:
+    </para>
+    <programlisting>In silkpage#5:  Merge after sindoc/singine#30:
+                `bin/silkpage` line 84: `singine commit plan ...`
+In singine#30:  Needed by sindoc/silkpage#5</programlisting>
+  </section>
+
+  <section id="refusals">
+    <title>When a command says no</title>
+    <para>
+      Every refusal is a question to answer before going on.
+    </para>
+    <table id="refusals-table" frame="none">
+      <title>Refusals</title>
+      <tgroup cols="2">
+        <thead>
+          <row><entry>It says</entry><entry>Do this</entry></row>
+        </thead>
+        <tbody>
+          <row><entry>the repository changed since the plan was made</entry><entry>Run <command>silkpage commit</command> again and look at the page again.</entry></row>
+          <row><entry>HEAD is on main: start a branch first</entry><entry><command>git switch -c feat/…</command>: your commits come along.</entry></row>
+          <row><entry>there are uncommitted files</entry><entry>Commit them, set them aside with <command>git stash</command>, or keep them out for good with <literal>sc:keepOut</literal> in the workspace file.</entry></row>
+          <row><entry>… finding(s) block it</entry><entry>Remove the secret. If it was ever pushed, revoke it as well.</entry></row>
+          <row><entry>… comes first: it has work without a pull request</entry><entry>Open that repository's pull request first.</entry></row>
+          <row><entry>it has no open pull request</entry><entry>Run <command>singine commit pr</command> first.</entry></row>
+          <row><entry>there are commits here that are not pushed</entry><entry>Run <command>singine commit pr</command> again: it pushes them to the open pull request.</entry></row>
+          <row><entry>checks still running, or failing check(s)</entry><entry>Wait, or fix what fails.</entry></row>
+          <row><entry>…'s pull request must be merged first</entry><entry>Merge that one first.</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+  </section>
+
+  <section id="workspace">
+    <title>The workspace file</title>
+    <para>
+      <filename>~/.singine/workspace.rdf</filename> lists the repositories, in
+      RDF/XML with the DOAP and DCTerms vocabularies. It stays on this computer.
+      One entry:
+    </para>
+    <programlisting>&lt;doap:Project rdf:about="https://github.com/sindoc/silkpage"&gt;
+  &lt;doap:name&gt;silkpage&lt;/doap:name&gt;
+  &lt;doap:shortdesc&gt;XML web publishing&lt;/doap:shortdesc&gt;
+  &lt;sc:path&gt;~/ws/silkpage/main/silkpage&lt;/sc:path&gt;
+  &lt;sc:command&gt;silkpage&lt;/sc:command&gt;
+  &lt;sc:test&gt;python3 tests/code-to-commit/test_code_to_commit.py&lt;/sc:test&gt;
+  &lt;dcterms:requires rdf:resource="https://github.com/sindoc/singine"/&gt;
+  &lt;sc:sensitive&gt;\bconfidential\b&lt;/sc:sensitive&gt;
+  &lt;sc:keepOut&gt;notes/private.md&lt;/sc:keepOut&gt;
+&lt;/doap:Project&gt;</programlisting>
+    <variablelist>
+      <varlistentry><term><literal>sc:path</literal></term><listitem><para>Where it is on this computer. The only element that is required.</para></listitem></varlistentry>
+      <varlistentry><term><literal>doap:name</literal>, <literal>doap:shortdesc</literal></term><listitem><para>Its name in commands (<command>singine commit pr silkpage</command>; the folder's name if there is none), and a line about it for the page.</para></listitem></varlistentry>
+      <varlistentry><term><literal>dcterms:requires</literal></term><listitem><para>A repository whose pull request goes first when both have work.</para></listitem></varlistentry>
+      <varlistentry><term><literal>sc:command</literal></term><listitem><para>The command its subcommands are called with, used to detect who needs it.</para></listitem></varlistentry>
+      <varlistentry><term><literal>sc:test</literal></term><listitem><para>A shell command run by <command>silkpage commit --test</command>.</para></listitem></varlistentry>
+      <varlistentry><term><literal>sc:sensitive</literal></term><listitem><para>A regular expression. New lines that match it are shown for review.</para></listitem></varlistentry>
+      <varlistentry><term><literal>sc:keepOut</literal></term><listitem><para>A path or pattern that stays off GitHub on purpose.</para></listitem></varlistentry>
+    </variablelist>
+    <para>
+      A repository that is not in the file is left out. Add it with an entry
+      like the one above.
+    </para>
+  </section>
+
+  <section id="files">
+    <title>Where everything is</title>
+    <variablelist>
+      <varlistentry><term><filename>dist/code-to-commit/</filename> (SilkPage)</term><listitem><para>The page. Its <filename>xml/</filename> folder holds the plan, a copy of the workspace file, and the meaning of each kind of finding.</para></listitem></varlistentry>
+      <varlistentry><term><filename>~/.singine/commit/ledger.tsv</filename></term><listitem><para>Every pull request opened or merged, with the commit it was made from.</para></listitem></varlistentry>
+      <varlistentry><term><filename>singine/commit_plan.py</filename> (Singine)</term><listitem><para>The commands: plan, pr, merge, link.</para></listitem></varlistentry>
+      <varlistentry><term><filename>schema/commit/findings.skos.rdf</filename> (Singine)</term><listitem><para>The kinds of finding, in SKOS. The page takes their names and definitions from here.</para></listitem></varlistentry>
+      <varlistentry><term><filename>templates/code-to-commit/</filename> (SilkPage)</term><listitem><para>The XSLT 3.0, CSS and JavaScript of the page.</para></listitem></varlistentry>
+      <varlistentry><term><command>man singine-commit</command>, <command>man silkpage</command></term><listitem><para>Every option.</para></listitem></varlistentry>
+    </variablelist>
+  </section>
+
+  <section id="automate">
+    <title>Towards automation</title>
+    <para>
+      Once a change is committed, the rest is two commands for one repository.
+      A shell function makes it one:
+    </para>
+    <programlisting>ship() {   # ship REPO-DIR NAME "Title": plan it, then open its pull request
+  ( cd ~/ws/silkpage/main/silkpage &amp;&amp;
+    silkpage commit --repo "$1" &amp;&amp;
+    singine commit pr "$2" --plan dist/code-to-commit/xml/plan.xml --yes --title "$3" )
+}
+ship ~/ws/ai ai "Data &amp; AI Governance pages"</programlisting>
+    <para>
+      This skips the look at the page, so keep it for changes you already know
+      well. The refusals still apply.
+    </para>
+  </section>
+</webpage>

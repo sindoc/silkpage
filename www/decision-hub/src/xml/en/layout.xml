@@ -11,8 +11,12 @@
   </copyright>
 
   <toc page="index.xml" filename="index.html">
+    <tocentry page="sources.xml" dir="sources" filename="index.html"/>
+    <tocentry page="done.xml" dir="done" filename="index.html"/>
     <tocentry page="inbox.xml" dir="inbox" filename="index.html"/>
     <tocentry page="documents.xml" dir="documents" filename="index.html"/>
+    <tocentry page="feeds.xml" dir="feeds" filename="index.html"/>
+    <tocentry page="kafka.xml" dir="kafka" filename="index.html"/>
     <tocentry page="docs/messages.xml" dir="messages" filename="index.html"/>
     <tocentry page="docs/certificates.xml" dir="certificates" filename="index.html"/>
   </toc>

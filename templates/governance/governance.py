@@ -28,6 +28,8 @@ import xml.etree.ElementTree as ET
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import feeds
+
 HERE = Path(__file__).resolve().parent
 HOME = HERE.parent.parent
 SITE = HOME / "www/decision-hub/src/xml/en"
@@ -151,6 +153,7 @@ class Handler(SimpleHTTPRequestHandler):
         else:
             self.send_header("Content-Security-Policy",
                              "default-src 'none'; style-src 'self'; script-src 'self'; "
+                             "img-src 'self' https:; media-src https:; "
                              "form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
         super().end_headers()
 
@@ -203,6 +206,8 @@ class Handler(SimpleHTTPRequestHandler):
             self._json(202, {"waiting": str(exc)}) if api else self._page(202, element("waiting", str(exc)))
         except SingineDown:
             self._page(502, element("down"))
+        except feeds.FeedError as exc:
+            self._page(502, element("error", str(exc)))
         except (RuntimeError, ET.ParseError, OSError) as exc:
             print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
             if api:
@@ -242,6 +247,17 @@ class Handler(SimpleHTTPRequestHandler):
             return self._page(*self._ask(path))
         if path.startswith("/site/"):
             return super().do_GET()
+        kafka = re.fullmatch(r"/kafka/([A-Za-z0-9._-]{1,249})(/(?:(\d{1,9})/(\d{1,18})/(value)?)?)?", path)
+        if kafka and kafka.group(1) not in (".", ".."):
+            if not kafka.group(2):
+                return self._see(path + "/")
+            return self._kafka(kafka.group(1), kafka.group(3), kafka.group(4), kafka.group(5))
+        feed = re.fullmatch(r"/feeds/([0-9a-f]{16})(?:/([0-9a-f]{16}))?(/?)", path)
+        if feed:
+            return self._feed(*feed.groups())
+        topic = re.fullmatch(r"/topics/([0-9a-f]{16})(/?)", path)
+        if topic:
+            return self._topic(topic.group(1)) if topic.group(2) else self._see(path + "/")
 
         pages = layout()[1]
         if path not in pages and path + "/" in pages:
@@ -251,19 +267,102 @@ class Handler(SimpleHTTPRequestHandler):
         source, code = page(pages[path]), 200
         parts = [source]
         marks = {(e.text or "").partition(" ")[2].strip() for e in source.iter(ET.PI)}
-        if marks & {"topics", "results"}:
+        desk = None
+        if marks & {"topics", "results", "sources", "done"}:
             try:
-                parts.append(self._ask("/desk")[1])
+                desk = self._ask("/desk")[1]
+                parts.append(desk)
             except SingineDown:
                 code = 502
                 parts.append(element("down"))
+        if "sources" in marks:
+            known = {t.get("sourceref") for t in desk.iter("topic")} if desk is not None else set()
+            parts.append(feeds.candidates(known))
         if "inbox" in marks:
             inbox = ET.Element("inbox")
             inbox.extend(element("message", **x) for x in m.listing(ME))
             parts.append(inbox)
         if "documents" in marks:
             parts.append(documents(self.server.site))
+        if "feeds" in marks:
+            parts.append(feeds.listing())
+        if "kafka" in marks:
+            try:
+                parts.append(self._ask("/kafka")[1])
+            except SingineDown:
+                code = 502
+                parts.append(element("down"))
         self._page(code, *parts, path=path)
+
+    def _kafka(self, topic: str, partition: str, offset: str, value: str) -> None:
+        """What singine reads on Kafka: a topic's records, one record, or its value."""
+        where = f"/kafka/{topic}"
+        if partition is None:
+            asked = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            query = urllib.parse.urlencode({k: v[0] for k, v in asked.items()
+                                            if k in ("partition", "offset", "limit") and v[0].isdigit()})
+            return self._page(*self._ask(where + (f"?{query}" if query else "")), path="/kafka/")
+        where += f"/{partition}/{offset}"
+        if value:
+            try:
+                status, data = self.server.m.call(ME, self.server.session["url"] + where + "/value")
+            except OSError as exc:
+                raise SingineDown(str(exc))
+            if status != 200:
+                return self._page(status, ET.fromstring(data), path="/kafka/")
+            return self._send(200, data, "application/octet-stream",
+                              Content_Disposition=f'attachment; filename="{topic}-{partition}-{offset}"')
+        status, found = self._ask(where)
+        parts = [found, self._ask("/desk")[1]] if status == 200 else [found]   # the desk: live topics
+        self._page(status, *parts, path="/kafka/")
+
+    def _forward(self, form: dict) -> None:
+        """Ask singine to send a Kafka record to this inbox as a decision request."""
+        m = self.server.m
+        if not all(form.get(k, "").isdigit() for k in ("partition", "offset")):
+            raise m.Refused("That is not a Kafka record.")
+        ask = {"topic": form.get("topic", ""), "partition": int(form["partition"]), "offset": int(form["offset"]),
+               "about": form.get("about", ""), "to": ME}
+        try:
+            status, answer = m.call(ME, self.server.session["url"] + "/kafka/forward", json.dumps(ask).encode(),
+                                    "application/json")
+        except OSError as exc:
+            raise SingineDown(str(exc))
+        if status == 201:
+            return self._see("/inbox/")
+        raise m.Refused(json.loads(answer).get("error", answer.decode(errors="replace")))
+
+    def _feed(self, key: str, item: str, slash: str) -> None:
+        if not slash:
+            return self._see(self.path + "/")
+        try:
+            data = feeds.refresh(key)
+            shown = feeds.entry(data, item) if item else feeds.page(data)
+        except KeyError:
+            return self._page(404, element("error", "There is no such feed or item here."), path="/feeds/")
+        parts = [shown]
+        if item:                                        # the topics, to make one of this item
+            try:
+                parts.append(self._ask("/desk")[1])
+            except SingineDown:
+                pass
+        self._page(200, *parts, path="/feeds/")
+
+    def _topic(self, tid: str) -> None:
+        status, found = self._ask(f"/topics/{tid}")
+        parts = [found]
+        if status == 200:
+            inbox = ET.Element("inbox")
+            inbox.extend(element("message", **x) for x in self.server.m.listing(ME))
+            parts += [self._ask("/desk")[1], inbox]
+        self._page(status, *parts, path="/")
+
+    def _change(self, where: str, ask: dict) -> None:
+        """Ask singine to change a topic; show it, or why singine refused."""
+        status, topic = self._ask(where, json.dumps(ask).encode(), "application/json")
+        if status != 201:
+            return self._page(status, topic, path="/")
+        self._see(f"/topics/{topic.get('id')}/")
 
     def _message(self, key: str) -> None:
         m = self.server.m
@@ -273,6 +372,8 @@ class Handler(SimpleHTTPRequestHandler):
                  "strength": mark["topic"]["strength"], "authority": mark["authority"]}
         if "asset" in mark:
             facts.update(asset=mark["asset"]["name"], assetstatus=mark["asset"]["status"])
+        if re.fullmatch(r"[A-Za-z0-9._-]{1,249}/\d{1,9}/\d{1,18}", message.get("kafkarecord", "")):
+            facts["kafka"] = message["kafkarecord"]
         if message["type"] == m.REQUESTED and state == "new":
             facts["decide"] = "yes"
         else:
@@ -305,6 +406,32 @@ class Handler(SimpleHTTPRequestHandler):
         decision = re.fullmatch(r"/inbox/([0-9a-f]{16})/decision", self.path)
         if decision:
             return self._decide(decision.group(1), form.get("decision", ""))
+        if self.path == "/kafka/forward":
+            return self._forward(form)
+        if self.path == "/topics":
+            ask = {k: form.get(k, "") for k in ("title", "stream", "mandate", "recurrence")}
+            if form.get("kind"):
+                ask["source"] = {k: form.get(n, "") for k, n in (("kind", "kind"), ("ref", "ref"), ("href", "href"),
+                                                               ("label", "label"))}
+            return self._change("/topics", ask)
+        change = re.fullmatch(r"/topics/([0-9a-f]{16})/(note|done)", self.path)
+        if change:
+            ask = {"note": form.get("note", "")}
+            if change.group(2) == "note":
+                ask["next"] = form.get("next", "")
+            return self._change(self.path, ask)
+        if self.path == "/sources/dismiss":
+            feeds.dismiss(form.get("ref", ""))
+            return self._see("/sources/")
+        if self.path == "/feeds":
+            return self._see(f"/feeds/{feeds.subscribe(form.get('url', ''))}/")
+        feed = re.fullmatch(r"/feeds/([0-9a-f]{16})/(refresh|remove)", self.path)
+        if feed and feed.group(1) in {s["key"] for s in feeds.subscriptions()}:
+            if feed.group(2) == "remove":
+                feeds.unsubscribe(feed.group(1))
+                return self._see("/feeds/")
+            feeds.refresh(feed.group(1), force=True)
+            return self._see(f"/feeds/{feed.group(1)}/")
         if self.path != "/act":
             return self._page(404, element("error", "There is no page here."))
         code, mandate = self._ask("/mandates", request(form.get("topic", ""), form.get("action", "")))
@@ -353,6 +480,7 @@ class Server(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", port), Handler)
         self.session, self.m, self.site = session, m, site
         self.watermark = m.remote_watermark(ME, session["url"])
+        feeds.LOCAL = lambda path: m.call(ME, session["url"] + path)    # feeds singine makes
         self.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.tls.load_cert_chain(str(m.tls() / ME / "cert.pem"), str(m.tls() / ME / "key.pem"))
         # no client certificates here: asking for one stalls Chrome, so /outbox takes a token
@@ -433,12 +561,18 @@ def main() -> int:
     s.add_argument("topic", help="topic id, from: singine topics")
     s.add_argument("action")
     sub.add_parser("render")
+    feeds.add_feed_parser(sub)
     if sys.argv[1:2] == ["message"]:
         session, m = connect()
         m.add_message_parser(sub, ME, m.remote_watermark(ME, session["url"]))
         args = p.parse_args()
         return args.func(args)
     args = p.parse_args()
+    if args.command == "feed":
+        if (STATE / "session.json").exists():
+            session, m = connect()
+            feeds.LOCAL = lambda path: m.call(ME, session["url"] + path)
+        return args.func(args)
     if args.command == "serve":
         return serve(args)
     if args.command == "request":

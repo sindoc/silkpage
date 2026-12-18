@@ -14,6 +14,7 @@
       <db:varlistentry><db:term>subject</db:term><db:listitem><db:para>The id of the topic it belongs to. The topic must be live when the message is written.</db:para></db:listitem></db:varlistentry>
       <db:varlistentry><db:term>correlationid</db:term><db:listitem><db:para>Optional: the id of the message this one answers, or that it belongs with.</db:para></db:listitem></db:varlistentry>
       <db:varlistentry><db:term>collibraasset</db:term><db:listitem><db:para>Optional: the Collibra asset the message is about.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>kafkarecord</db:term><db:listitem><db:para>Optional: <db:literal>TOPIC/PARTITION/OFFSET</db:literal> of the Kafka record whose value is the payload, when singine forwarded one.</db:para></db:listitem></db:varlistentry>
       <db:varlistentry><db:term>time, datacontenttype, specversion</db:term><db:listitem><db:para>When it was written (UTC), the media type of the payload, and <db:literal>1.0</db:literal>.</db:para></db:listitem></db:varlistentry>
     </db:variablelist>
   </db:section>

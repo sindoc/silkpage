@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="feeds">
+  <head>
+    <title>Feeds</title>
+    <summary>Podcasts and publications you follow, through their RSS or Atom feed.</summary>
+  </head>
+  <?hub feeds?>
+</webpage>
