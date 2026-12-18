@@ -82,6 +82,14 @@
             <title>How This Website Is Made</title>
             <summary>From XML files to the pages you are reading</summary>
          </tocentry>
+         <tocentry page="docs/code-to-commit.xml"
+                   id="codeToCommit"
+                   dir="docs/code-to-commit/"
+                   filename="index.html"
+                   tocskip="0">
+            <title>Code to Commit</title>
+            <summary>How work gets from several repositories to GitHub, in the right order</summary>
+         </tocentry>
          <tocentry page="docs/audio.xml"
                    id="audioElement"
                    dir="docs/audio/"

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 560" width="440" height="560" font-family="Avenir Next, Avenir, Segoe UI, Helvetica Neue, Arial, sans-serif">
+  <title>Commit, plan, look, open pull requests, merge</title>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="#1c2416"/></marker></defs>
+  <rect width="440" height="560" fill="#fff"/>
+  <g stroke="#1c2416" stroke-width="2" marker-end="url(#a)">
+    <path d="M140 80V110"/><path d="M140 190V220"/><path d="M140 300V330"/><path d="M140 410V440"/>
+    <path d="M330 150H284" stroke-dasharray="4 3"/>
+  </g>
+  <g fill="#f4f7f1"><path d="M0 0H280V80H0zM0 112H280V190H0zM0 222H280V300H0zM0 332H280V410H0zM0 442H280V520H0zM300 112H440V190H300z"/></g>
+  <path fill="#3aa00b" d="M0 0h280v4H0z"/><path fill="#2f7fe0" d="M0 112h280v4H0z"/><path fill="#e97e00" d="M0 222h280v4H0z"/>
+  <path fill="#b23fa4" d="M0 332h280v4H0z"/><path fill="#e8431a" d="M0 442h280v4H0z"/><path fill="#5a6353" d="M300 112h140v4H300z"/>
+  <g font-size="17" font-weight="700" fill="#1c2416">
+    <text x="12" y="30">1 Commit</text><text x="12" y="142">2 Plan</text><text x="12" y="252">3 Look and decide</text>
+    <text x="12" y="362">4 Open pull requests</text><text x="12" y="472">5 Merge</text><text x="312" y="142">workspace.rdf</text>
+  </g>
+  <g font-size="14" fill="#5a6353">
+    <text x="12" y="52">git, in each repository,</text><text x="12" y="70">on a branch</text>
+    <text x="12" y="164">silkpage commit asks</text><text x="12" y="182">singine commit plan</text>
+    <text x="12" y="274">the Code to Commit page:</text><text x="12" y="292">you, in a browser</text>
+    <text x="12" y="384">singine commit pr, in order,</text><text x="12" y="402">once per repository</text>
+    <text x="12" y="494">you on GitHub, or</text><text x="12" y="512">singine commit merge</text>
+    <text x="312" y="164">repositories and</text><text x="312" y="182">what each needs</text>
+  </g>
+  <text x="0" y="550" font-size="13" fill="#5a6353">Each command refuses when something is not as the page showed.</text>
+</svg>
