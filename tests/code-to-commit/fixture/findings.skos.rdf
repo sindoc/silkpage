@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What `singine commit plan` looks for in work that is about to be pushed.
+     The Code to Commit page shows each finding with its label and definition from here. -->
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+         xmlns:dcterms="http://purl.org/dc/terms/">
+
+  <skos:ConceptScheme rdf:about="urn:singine:commit:finding">
+    <dcterms:title xml:lang="en">Findings in code to commit</dcterms:title>
+    <skos:hasTopConcept rdf:resource="urn:singine:commit:finding#block"/>
+    <skos:hasTopConcept rdf:resource="urn:singine:commit:finding#review"/>
+    <skos:hasTopConcept rdf:resource="urn:singine:commit:finding#info"/>
+  </skos:ConceptScheme>
+
+  <skos:Concept rdf:about="urn:singine:commit:finding#block">
+    <skos:prefLabel xml:lang="en">Blocks the pull request</skos:prefLabel>
+    <skos:definition xml:lang="en">singine commit pr refuses until it is fixed, or until --force.</skos:definition>
+    <skos:inScheme rdf:resource="urn:singine:commit:finding"/>
+  </skos:Concept>
+  <skos:Concept rdf:about="urn:singine:commit:finding#review">
+    <skos:prefLabel xml:lang="en">Look before pushing</skos:prefLabel>
+    <skos:definition xml:lang="en">Often fine, but a person should decide.</skos:definition>
+    <skos:inScheme rdf:resource="urn:singine:commit:finding"/>
+  </skos:Concept>
+  <skos:Concept rdf:about="urn:singine:commit:finding#info">
+    <skos:prefLabel xml:lang="en">For information</skos:prefLabel>
+    <skos:definition xml:lang="en">Worth knowing; nothing to do.</skos:definition>
+    <skos:inScheme rdf:resource="urn:singine:commit:finding"/>
+  </skos:Concept>
+
+  <skos:Concept rdf:about="urn:singine:commit:finding#secret">
+    <skos:prefLabel xml:lang="en">Secret</skos:prefLabel>
+    <skos:definition xml:lang="en">A key, token or password in a new line. Once pushed, treat it as public: revoke it, even if the commit is removed later.</skos:definition>
+    <skos:broader rdf:resource="urn:singine:commit:finding#block"/>
+  </skos:Concept>
+  <skos:Concept rdf:about="urn:singine:commit:finding#secret-file">
+    <skos:prefLabel xml:lang="en">File that usually holds secrets</skos:prefLabel>
+    <skos:definition xml:lang="en">An .env file, a private key, a keystore or a saved OAuth credential.</skos:definition>
+    <skos:broader rdf:resource="urn:singine:commit:finding#block"/>
+  </skos:Concept>
+  <skos:Concept rdf:about="urn:singine:commit:finding#conflict">
+    <skos:prefLabel xml:lang="en">Conflict with the base branch</skos:prefLabel>
+    <skos:definition xml:lang="en">Merging the commits into the base would conflict in this file. Rebase or merge the base first.</skos:definition>
+    <skos:broader rdf:resource="urn:singine:commit:finding#block"/>
+  </skos:Concept>
+  <skos:Concept rdf:about="urn:singine:commit:finding#personal-data">
+    <skos:prefLabel xml:lang="en">Personal data</skos:prefLabel>
+    <skos:definition xml:lang="en">An email address in a new line. Check that it may be published, above all in a public repository.</skos:definition>
+    <skos:broader rdf:resource="urn:singine:commit:finding#review"/>
+  </skos:Concept>
+  <skos:Concept rdf:about="urn:singine:commit:finding#sensitive-term">
+    <skos:prefLabel xml:lang="en">Sensitive term</skos:prefLabel>
+    <skos:definition xml:lang="en">A new line matches a term that the workspace file marks as sensitive for this repository.</skos:definition>
+    <skos:broader rdf:resource="urn:singine:commit:finding#review"/>
+  </skos:Concept>
+  <skos:Concept rdf:about="urn:singine:commit:finding#large-file">
+    <skos:prefLabel xml:lang="en">Large file</skos:prefLabel>
+    <skos:definition xml:lang="en">Over 1 MB. Git keeps every version of it for good.</skos:definition>
+    <skos:broader rdf:resource="urn:singine:commit:finding#review"/>
+  </skos:Concept>
+  <skos:Concept rdf:about="urn:singine:commit:finding#generated-file">
+    <skos:prefLabel xml:lang="en">Generated or system file</skos:prefLabel>
+    <skos:definition xml:lang="en">Build output, a cache or an operating system file. It usually belongs in .gitignore.</skos:definition>
+    <skos:broader rdf:resource="urn:singine:commit:finding#review"/>
+  </skos:Concept>
+  <skos:Concept rdf:about="urn:singine:commit:finding#ignored-work">
+    <skos:prefLabel xml:lang="en">Ignored file that looks like work</skos:prefLabel>
+    <skos:definition xml:lang="en">Source changed in the last three weeks that .gitignore hides. Add it with git add -f if it belongs to the change.</skos:definition>
+    <skos:broader rdf:resource="urn:singine:commit:finding#review"/>
+  </skos:Concept>
+  <skos:Concept rdf:about="urn:singine:commit:finding#local-path">
+    <skos:prefLabel xml:lang="en">Path on this computer</skos:prefLabel>
+    <skos:definition xml:lang="en">A new line names a home directory. It works only here, and shows the user name.</skos:definition>
+    <skos:broader rdf:resource="urn:singine:commit:finding#info"/>
+  </skos:Concept>
+  <skos:Concept rdf:about="urn:singine:commit:finding#binary-file">
+    <skos:prefLabel xml:lang="en">Binary file</skos:prefLabel>
+    <skos:definition xml:lang="en">Not text, so the page cannot show what changed in it.</skos:definition>
+    <skos:broader rdf:resource="urn:singine:commit:finding#info"/>
+  </skos:Concept>
+</rdf:RDF>

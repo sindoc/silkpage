@@ -1,5 +1,5 @@
 .PHONY: help status check docs-html docs-clean website-preview core-dist test-case-01 \
-        graph-site test-graph-site saxon website-tools \
+        graph-site test-graph-site saxon website-tools code-to-commit test-code-to-commit \
         wp-deliver wp-deliver-dir
 
 help:
@@ -15,6 +15,8 @@ help:
 	@printf "  make graph-site GRAPH=<dir>  Build a website from a Logseq graph (default ~/ws/ai)\n"
 	@printf "  make saxon           Download the XSLT 3.0 processor that graph-site needs\n"
 	@printf "  make test-graph-site Follow Logseq pages through DocBook, HTML, CSS and JavaScript\n"
+	@printf "  make code-to-commit  Write the Code to Commit site for the workspace (dist/code-to-commit)\n"
+	@printf "  make test-code-to-commit Render a sample plan and check the pages and their links\n"
 	@printf "  make wp-deliver      Build the site and publish it into the singine WordPress (/silkpage/)\n"
 	@printf "  make wp-deliver-dir SRC=<dir>  Publish an existing HTML dir into WordPress\n"
 
@@ -84,6 +86,12 @@ graph-site:
 
 test-graph-site:
 	python3 tests/graph-site/test_graph_site.py
+
+code-to-commit:
+	bin/silkpage commit
+
+test-code-to-commit:
+	python3 tests/code-to-commit/test_code_to_commit.py
 
 # ── Delivery to WordPress (executed by singine) ───────────────────────────────
 # silkpage produces the content; `singine wp` runs WordPress and places it.

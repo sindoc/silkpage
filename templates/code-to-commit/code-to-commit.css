@@ -1,0 +1,121 @@
+/* Code to Commit: the modern26 palette; square, plain, one colour per verdict. */
+:root {
+	--ink: #1c2416; --soft: #5a6353; --line: #d3dbcc; --wash: #f4f7f1; --paper: #fff;
+	--brand: #566e41;
+	--ready: #2b7a08; --ready-tint: #e6f5dc;
+	--review: #b35900; --review-tint: #fff0dc;
+	--blocked: #c32f00; --blocked-tint: #ffe6de;
+	--open: #1f66c1; --open-tint: #e3efff;
+	--nothing: #5a6353;
+	--font: "Avenir Next", Avenir, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+	--mono: ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 var(--font); overflow-wrap: break-word; }
+.top { background: var(--brand); padding: .875rem clamp(1rem, 4vw, 3rem); }
+.top a { color: #fff; font-weight: 700; text-decoration: none; font-size: 1.125rem; }
+main { max-width: 72rem; margin: 0 auto; padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 4rem; }
+h1 { font-size: clamp(1.75rem, 4.5vw, 2.75rem); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 .75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+h2 { font-size: 1.375rem; margin: 2.75rem 0 1rem; letter-spacing: -.01em; }
+h3 { font-size: 1.0625rem; margin: 1.75rem 0 .5rem; }
+p { max-width: 46rem; margin: 0 0 1rem; }
+a { color: var(--open); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+code, pre { font-family: var(--mono); font-size: .875em; }
+:focus-visible { outline: 3px solid var(--open); outline-offset: 2px; }
+.lead { font-size: 1.1875rem; line-height: 1.45; }
+.when, .crumbs { color: var(--soft); font-size: .9375rem; }
+
+/* verdicts */
+.verdict { display: inline-block; font-size: .8125rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; padding: .2rem .55rem; color: #fff; background: var(--nothing); vertical-align: middle; }
+.verdict.ready { background: var(--ready); } .verdict.review { background: var(--review); }
+.verdict.blocked { background: var(--blocked); } .verdict.open { background: var(--open); }
+.public { font-size: .8125rem; font-weight: 700; color: var(--review); }
+
+/* the order */
+.order { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.card { counter-increment: step; position: relative; border: 1px solid var(--line); border-top: 5px solid var(--nothing); padding: 1rem 1.25rem 1rem 3.75rem; }
+.card::before { content: counter(step); position: absolute; left: 1.25rem; top: .875rem; font-size: 1.5rem; font-weight: 700; color: var(--soft); }
+.card.ready { border-top-color: var(--ready); } .card.review { border-top-color: var(--review); }
+.card.blocked { border-top-color: var(--blocked); background: var(--blocked-tint); } .card.open { border-top-color: var(--open); }
+.card p { margin: .25rem 0; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.card .name { font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+.route, .counts { font-size: .9375rem; }
+.next { color: var(--soft); font-size: .9375rem; }
+.severities { list-style: none; margin: .375rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .375rem; }
+.severities li { font-size: .8125rem; font-weight: 700; padding: .125rem .5rem; }
+.severities .block, .flag.block { background: var(--blocked-tint); color: var(--blocked); }
+.severities .review, .flag.review { background: var(--review-tint); color: var(--review); }
+.quiet { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.quiet span { color: var(--soft); font-size: .875rem; font-family: var(--mono); }
+
+/* facts and relations */
+.facts, .relations { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .375rem 1.5rem; margin: 1.5rem 0; }
+.facts dt, .relations dt { font-weight: 700; color: var(--soft); }
+.facts dd, .relations dd { margin: 0; }
+.card .relations { margin: .5rem 0 .25rem; font-size: .9375rem; gap: .125rem 1rem; }
+.source { font-size: .8125rem; color: var(--soft); margin-left: .25rem; }
+.evidence { margin: .375rem 0 .5rem; padding-left: 1.25rem; font-size: .875rem; }
+.line { color: var(--soft); }
+
+/* steps */
+.steps { padding-left: 1.5rem; }
+.steps li { margin-bottom: .75rem; }
+.command { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .25rem; }
+.command code { background: var(--wash); padding: .375rem .625rem; border-left: 3px solid var(--brand); overflow-wrap: anywhere; }
+.copy { font: inherit; font-size: .8125rem; font-weight: 700; padding: .3rem .75rem; border: 1px solid var(--ink); background: var(--paper); cursor: pointer; }
+.copy:hover { background: var(--ink); color: #fff; }
+
+/* findings */
+h3.block { color: var(--blocked); } h3.review { color: var(--review); } h3.info { color: var(--soft); }
+.finding { border-left: 4px solid var(--line); padding: .25rem 0 .25rem 1rem; margin-bottom: .75rem; }
+.finding.block { border-color: var(--blocked); } .finding.review { border-color: var(--review); }
+.finding summary { font-weight: 700; cursor: pointer; }
+.finding ul { padding-left: 1.25rem; font-size: .9375rem; }
+.finding li:target { background: var(--review-tint); }
+.definition { color: var(--soft); font-size: .9375rem; margin: .25rem 0; }
+.n { font-weight: 400; color: var(--soft); font-size: .875rem; margin-left: .25rem; }
+
+/* commits */
+.commits { padding-left: 1.5rem; }
+.commits li { margin-bottom: .875rem; }
+.commits li:target { background: var(--open-tint); }
+.by, .touches { display: block; font-size: .875rem; color: var(--soft); }
+.touches a { color: inherit; }
+
+/* files */
+.group { font-family: var(--mono); font-size: 1rem; border-bottom: 3px solid var(--brand); padding-bottom: .25rem; }
+.file { border-bottom: 1px solid var(--line); }
+.file:target { outline: 3px solid var(--open); }
+.file > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .5rem 0; cursor: pointer; }
+.path { font-family: var(--mono); font-size: .9375rem; overflow-wrap: anywhere; }
+.status { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--soft); }
+.status.untracked, .status.added { color: var(--ready); } .status.deleted { color: var(--blocked); }
+.lines { font-size: .875rem; font-variant-numeric: tabular-nums; }
+ins { color: var(--ready); text-decoration: none; } del { color: var(--blocked); text-decoration: none; }
+.flag { font-size: .75rem; font-weight: 700; padding: .1rem .4rem; text-decoration: none; }
+.in, .cut { font-size: .875rem; color: var(--soft); margin: .25rem 0 .75rem; }
+.diff { margin: 0 0 1rem; padding: .5rem 0; background: var(--wash); max-height: 34rem; overflow: auto; line-height: 1.45; }
+.diff span { display: block; padding: 0 1rem 0 4rem; min-width: max-content; white-space: pre; position: relative; }
+.diff span::before { content: attr(data-n); position: absolute; left: 0; width: 3rem; text-align: right; color: #9aa392; }
+.diff .add { background: #dcf3cf; } .diff .del { background: #ffe1d8; } .diff .hunk { color: var(--open); }
+.filter { font-size: .9375rem; }
+.only-findings .file[data-findings="0"], .only-findings h3.group { display: none; }
+
+.kept { padding-left: 1.25rem; }
+.output { background: var(--wash); padding: 1rem; overflow: auto; max-height: 24rem; }
+.legend { display: grid; grid-template-columns: minmax(10rem, max-content) minmax(0, 1fr); gap: .375rem 1.5rem; }
+.legend dt { font-weight: 700; } .legend dd { margin: 0; color: var(--soft); }
+.legend dt.block { color: var(--blocked); } .legend dt.review { color: var(--review); }
+.sources { margin-top: 3rem; padding-top: 1rem; border-top: 4px solid var(--brand); font-size: .875rem; color: var(--soft); }
+.sources a { color: inherit; }
+
+@media (max-width: 40rem) {
+	.facts, .relations, .legend { grid-template-columns: minmax(0, 1fr); gap: .125rem; }
+	.facts dd, .relations dd, .legend dd { margin-bottom: .5rem; }
+	.card { padding-left: 1rem; } .card::before { position: static; display: block; font-size: 1rem; }
+}
+
+/* XSLT drops spaces between elements; these keep words apart */
+.public, .quiet span, .kept .status, .relations .source, .evidence .line, .finding li a + *, .by code { margin-left: .375rem; }
+.evidence a { margin-right: .5rem; }

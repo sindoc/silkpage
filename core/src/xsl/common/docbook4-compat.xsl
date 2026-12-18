@@ -266,6 +266,15 @@
   <code><xsl:apply-templates/></code>
 </xsl:template>
 
+<xsl:template match="programlisting|screen">
+  <pre>
+    <xsl:if test="@id">
+      <xsl:attribute name="id"><xsl:value-of select="@id"/></xsl:attribute>
+    </xsl:if>
+    <code><xsl:apply-templates/></code>
+  </pre>
+</xsl:template>
+
 <xsl:template match="filename|command|option|envar|varname|classname|methodname|parameter">
   <code class="{local-name()}"><xsl:apply-templates/></code>
 </xsl:template>

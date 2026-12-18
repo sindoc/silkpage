@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<plan xmlns="urn:singine:commit:1" created="2026-12-18T10:00:00Z" workspace="/work" manifest="workspace.rdf" concepts="findings.skos.rdf">
+ <order>
+  <step repo="engine"/>
+  <step repo="site"/>
+ </order>
+ <repo id="engine" name="engine" path="/work/engine" github="me/engine" url="https://github.com/me/engine" visibility="PUBLIC" verdict="ready" signature="1" about="https://github.com/me/engine">
+  <branch current="feat/deploy" default="main" base="main" head="aaaaaaa1" ahead="0" behind="0" ahead-base="0" behind-base="0" conflicts="no"/>
+  <steps>
+   <step kind="commit" command="">Commit 1 file</step>
+   <step kind="push" command="git -C /work/engine push -u origin feat/deploy">Push the branch</step>
+   <step kind="pr" command="singine commit pr engine --plan /out/xml/plan.xml">Open a pull request into main</step>
+  </steps>
+  <findings/>
+  <commits/>
+  <kept-out/>
+  <files>
+   <file path="deploy.py" status="untracked" committed="false" added="1" removed="0" size="40" binary="false" group="(top)">
+    <diff total="1"><line kind="add" n="1">p = sub.add_parser("deploy")</line></diff>
+   </file>
+  </files>
+ </repo>
+ <repo id="site" name="site" path="/work/site" github="me/site" url="https://github.com/me/site" visibility="PRIVATE" verdict="blocked" signature="2" about="https://github.com/me/site">
+  <branch current="feat/run" default="main" upstream="origin/feat/run" base="main" head="bbbbbbb2" ahead="1" behind="0" ahead-base="1" behind-base="2" conflicts="no"/>
+  <pr number="7" url="https://github.com/me/site/pull/7" state="OPEN" title="Run it" base="main" draft="false" checks="2" failing="1" pending="0"/>
+  <requires repo="engine" source="declared and detected">
+   <evidence file="run.sh" line="2">engine deploy now</evidence>
+  </requires>
+  <steps>
+   <step kind="push" command="git -C /work/site push -u origin feat/run">Push the branch</step>
+   <step kind="wait" command="https://github.com/me/site/pull/7">Pull request #7 is open; pushing updates it</step>
+  </steps>
+  <findings>
+   <finding concept="urn:singine:commit:finding#secret" severity="block" file="settings.py" line="1">AWS access key: aws = "AKIA…"</finding>
+   <finding concept="urn:singine:commit:finding#local-path" severity="info" file="run.sh" line="3">cd /Users/me/x/</finding>
+  </findings>
+  <commits>
+   <commit sha="bbbbbbb2bbbbbbb2" date="2026-12-18" author="Test" pushed="false">Add run.sh<file path="run.sh"/></commit>
+  </commits>
+  <kept-out>
+   <pattern>private.md</pattern>
+   <file path="private.md" status="untracked"/>
+  </kept-out>
+  <files>
+   <file path="run.sh" status="committed" committed="true" commit="bbbbbbb2bbbbbbb2" added="3" removed="0" size="30" binary="false" group="(top)">
+    <diff total="4"><line kind="hunk">@@ -0,0 +1,3 @@</line><line kind="add" n="1">engine status</line><line kind="add" n="2">engine deploy now</line><line kind="add" n="3">cd /Users/me/x/</line></diff>
+   </file>
+   <file path="settings.py" status="untracked" committed="false" added="1" removed="0" size="20" binary="false" group="(top)">
+    <diff total="1"><line kind="add" n="1">aws = "AKIA…"</line></diff>
+   </file>
+  </files>
+ </repo>
+ <repo id="quiet" name="quiet" path="/work/quiet" github="" url="" visibility="" verdict="nothing" signature="3">
+  <branch current="main" default="main" head="ccccccc3" ahead="0" behind="0" ahead-base="0" behind-base="0" conflicts="unknown"/>
+  <steps/><findings/><commits/><kept-out/><files/>
+ </repo>
+</plan>

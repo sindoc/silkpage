@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 8 420 436" width="420" height="436" font-family="Avenir Next, Avenir, Segoe UI, Helvetica Neue, Arial, sans-serif">
+  <title>From layout.xml and the pages to dist/website</title>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="#1c2416"/></marker></defs>
+  <rect width="440" height="452" fill="#fff"/>
+  <g stroke="#1c2416" stroke-width="2" marker-end="url(#a)">
+    <path d="M110 70V126"/><path d="M110 192V248"/><path d="M330 70V248"/><path d="M220 318V374"/>
+  </g>
+  <g fill="#f4f7f1">
+    <path d="M10 8H210V70H10zM230 8H430V70H230zM10 130H210V192H10zM10 252H430V318H10zM10 378H430V444H10z"/>
+  </g>
+  <path fill="#e97e00" d="M10 8h200v4H10zM230 8h200v4H230z"/>
+  <path fill="#2f7fe0" d="M10 130h200v4H10z"/>
+  <path fill="#3aa00b" d="M10 252h420v4H10z"/>
+  <path fill="#e8431a" d="M10 378h420v4H10z"/>
+  <g font-size="17" font-weight="700" fill="#1c2416">
+    <text x="22" y="37">layout.xml</text><text x="242" y="37">XML pages</text>
+    <text x="22" y="159">autolayout.xml</text><text x="22" y="283">HTML pages</text><text x="22" y="409">dist/website</text>
+  </g>
+  <g font-size="14" fill="#5a6353">
+    <text x="22" y="58">menu and addresses</text><text x="242" y="58">the content, one file each</text>
+    <text x="22" y="180">titles and summaries added</text>
+    <text x="22" y="305">made by the XSLT theme, modern26</text>
+    <text x="22" y="431">with the CSS theme, images, RDF and XML sources</text>
+  </g>
+  <g font-size="14" font-weight="700" fill="#1c2416">
+    <text x="122" y="104">Step 1</text><text x="122" y="226">Step 2</text><text x="232" y="350">Step 3</text>
+  </g>
+</svg>
