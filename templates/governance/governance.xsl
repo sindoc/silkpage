@@ -7,6 +7,7 @@
     xmlns:db="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink"
     exclude-result-prefixes="db xlink">
   <xsl:output method="html" encoding="UTF-8" indent="no" doctype-system="about:legacy-compat"/>
+  <xsl:include href="people.xsl"/>
   <xsl:variable name="hub" select="/hub"/>
 
   <xsl:template match="/hub">
@@ -23,16 +24,19 @@
         <title><xsl:value-of select="$title"/> - Decision Hub</title>
         <link rel="stylesheet" href="/tokens.css"/>
         <link rel="stylesheet" href="/governance.css"/>
+        <link rel="stylesheet" href="/people.css"/>
         <script src="/governance.js" defer="defer"></script>
       </head>
       <body>
         <xsl:if test="$hub">
           <header><nav>
             <strong><xsl:value-of select="$hub/nav/@title"/></strong>
-            <xsl:for-each select="$hub/nav/entry">
-              <a href="{@href}"><xsl:if test="@current"><xsl:attribute name="aria-current">page</xsl:attribute></xsl:if><xsl:value-of select="."/><xsl:if test="@count &gt; 0"> (<xsl:value-of select="@count"/>)</xsl:if></a>
-            </xsl:for-each>
-          </nav></header>
+            <xsl:for-each select="$hub/nav/entry"><xsl:call-template name="entry"/></xsl:for-each>
+          </nav>
+          <xsl:for-each select="$hub/nav/entry[@current][entry]">
+            <nav class="within" aria-label="{@title}"><xsl:for-each select=". | entry"><xsl:call-template name="entry"/></xsl:for-each></nav>
+          </xsl:for-each>
+          </header>
         </xsl:if>
         <main>
           <h1><xsl:value-of select="$title"/></h1>
@@ -40,6 +44,16 @@
         </main>
       </body>
     </html>
+  </xsl:template>
+
+  <xsl:template name="entry">
+    <a href="{@href}">
+      <xsl:choose>
+        <xsl:when test="@current = 'yes'"><xsl:attribute name="aria-current">page</xsl:attribute></xsl:when>
+        <xsl:when test="@current"><xsl:attribute name="class">above</xsl:attribute></xsl:when>
+      </xsl:choose>
+      <xsl:value-of select="@title"/><xsl:if test="@count &gt; 0"> (<xsl:value-of select="@count"/>)</xsl:if>
+    </a>
   </xsl:template>
 
   <!-- ── pages from the site's XML ── -->
@@ -59,6 +73,9 @@
       <xsl:when test="$what = 'inbox'"><xsl:apply-templates select="$hub/inbox" mode="list"/></xsl:when>
       <xsl:when test="$what = 'sources'"><xsl:apply-templates select="$hub/sources" mode="list"/></xsl:when>
       <xsl:when test="$what = 'kafka'"><xsl:apply-templates select="$hub/kafka | $hub/unavailable | $hub/down" mode="list"/></xsl:when>
+      <xsl:when test="$what = 'dataset'"><xsl:apply-templates select="$hub/dataset | $hub/down" mode="list"/></xsl:when>
+      <xsl:when test="$what = 'people'"><xsl:apply-templates select="$hub/people | $hub/down" mode="list"/></xsl:when>
+      <xsl:when test="starts-with($what, 'directory')"><xsl:apply-templates select="$hub/people" mode="directory"/><xsl:apply-templates select="$hub/down" mode="list"/></xsl:when>
       <xsl:when test="$what = 'feeds'"><xsl:apply-templates select="$hub/feeds" mode="list"/></xsl:when>
       <xsl:when test="$what = 'documents'"><xsl:apply-templates select="$hub/documents" mode="list"/></xsl:when>
       <xsl:when test="$hub/down"><xsl:if test="$what = 'topics'"><p class="failed">Singine is not running. Start it with <code>singine up</code>, then reload this page.</p></xsl:if></xsl:when>
@@ -264,6 +281,7 @@
     <xsl:choose>
       <xsl:when test="@kind='feed'"><a href="/feeds/{$rest}/"><xsl:value-of select="."/></a></xsl:when>
       <xsl:when test="@kind='kafka'"><a href="/kafka/{$rest}/">Kafka <xsl:value-of select="$rest"/></a></xsl:when>
+      <xsl:when test="@kind='person'"><a href="/people/{$rest}/"><xsl:value-of select="."/></a></xsl:when>
       <xsl:otherwise><xsl:value-of select="."/></xsl:otherwise>
     </xsl:choose>
     <xsl:if test="@href != ''"> (<a href="{@href}">original</a>)</xsl:if>

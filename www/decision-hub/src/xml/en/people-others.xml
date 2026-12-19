@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="people-others">
+  <head>
+    <title>Not Collibra</title>
+    <summary>Everyone without a sign that they ever worked at Collibra.</summary>
+  </head>
+  <?hub directory never=Collibra?>
+</webpage>

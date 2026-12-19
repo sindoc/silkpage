@@ -16,6 +16,10 @@
 #                                  repositories, and write the Code to Commit site
 #                                  (default OUT: dist/code-to-commit). OPTIONS go to
 #                                  `singine commit plan`, e.g. --test or --repo DIR
+#   silkpage people OUT.html [WORD...] [OPTIONS]
+#                                  a directory of the people singine finds, with their
+#                                  contact details, as one HTML file only you can read.
+#                                  OPTIONS go to `singine people find`, e.g. --worked ing
 #   silkpage patterns              list the DocBook patterns a graph site is made
 #                                  from, each with its HTML, CSS and JavaScript
 #   silkpage serve [DIR]           serve the Decision Hub, and the documents in DIR
@@ -132,6 +136,22 @@ cmd_graph() {
 	echo "silkpage: wrote $out/index.html" >&2
 }
 
+# singine finds the people; people.xsl makes the page.
+cmd_people() {
+	[ $# -ge 1 ] || usage
+	case $1 in *.html) ;; *) echo "silkpage: name the file to write first, ending in .html" >&2; exit 2 ;; esac
+	out=$1
+	shift
+	command -v singine >/dev/null || { echo "silkpage: singine not found; it keeps the people" >&2; exit 1; }
+	umask 077
+	work=$(mktemp -d "$(dirname "$out")/.people.XXXXXX")
+	trap 'rm -rf "$work"' EXIT
+	singine people find --xml "$@" > "$work/people.xml" || exit 1
+	(cmd_governance render) < "$work/people.xml" > "$work/people.html" || exit 1
+	mv "$work/people.html" "$out"
+	echo "silkpage: wrote $out" >&2
+}
+
 cmd_governance() {
 	command -v xsltproc >/dev/null || { echo "silkpage: xsltproc not found" >&2; exit 1; }
 	exec python3 "$SILKPAGE_HOME/templates/governance/governance.py" "$@"
@@ -202,6 +222,7 @@ case $command in
 	graph)  cmd_graph "$@" ;;
 	patterns) graph_xslt -it:patterns ;;
 	commit) cmd_commit "$@" ;;
+	people) cmd_people "$@" ;;
 	serve)
 		case "$*" in
 			*site=*) cmd_serve_site "$@" ;;

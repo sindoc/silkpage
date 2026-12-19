@@ -1,0 +1,29 @@
+/* people: the pages of people.xsl, on top of governance.css */
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-md) var(--space-xl); margin: var(--space-md) 0; grid-template-columns: none; }
+.facts div { display: flex; flex-direction: column-reverse; }
+.facts dt { font-weight: 400; font-size: .9rem; }
+.facts dd { font-size: 1.6rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.person address { font-style: normal; }
+.person dd + dd { grid-column: 2; }
+.notice { background: var(--lutino-canary-tint); margin: var(--space-md) 0; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-lg); }
+.source { color: var(--lutino-grey); font-size: .9rem; }
+.doubt { background: var(--lutino-canary); padding: 0 .3rem; border-radius: var(--radius-sm); font-size: .9rem; }
+.note-text { white-space: pre-line; }
+.records form { margin-top: var(--space-xs); }
+.number { text-align: right; }
+td meter { width: 100%; min-width: 6rem; }
+main:has(.roster), body:has(.roster) header nav { max-width: 90rem; }
+.letters { position: sticky; top: 0; z-index: 1; background: var(--lutino-white); padding: var(--space-xs) 0; gap: var(--space-xs) var(--space-sm); }
+.roster { font-size: .88rem; line-height: 1.35; }
+.roster h2 { margin: var(--space-lg) 0 var(--space-xs); scroll-margin-top: 4rem; }
+.roster table { table-layout: fixed; }
+.roster th, .roster td { padding: .2rem var(--space-md) .2rem 0; overflow-wrap: anywhere; }
+.roster thead th { color: var(--lutino-grey); font-weight: 400; }
+.roster th:nth-child(1) { width: 21%; } .roster th:nth-child(2) { width: 8rem; } .roster th:nth-child(3) { width: 33%; } .roster th:nth-child(4) { width: 14%; }
+.roster a { text-decoration: none; } .roster a:hover { text-decoration: underline; }
+.roster tbody th a[itemprop=name] { color: inherit; }
+.roster form { display: inline-flex; margin: 0 0 0 var(--space-sm); gap: var(--space-xs); }
+.roster button { font-size: .85rem; padding: .1rem .5rem; }
+abbr { text-decoration: none; cursor: help; }
+@media (max-width: 46rem) { .roster thead { display: none; } .roster tr, .roster tbody th:nth-child(n), .roster td { display: block; width: auto; padding: 0; border: 0; } .roster tr { padding: .4rem 0; border-bottom: var(--border-thin); } .roster form { margin: 0; } .roster .connected:not(:empty)::before { content: 'Connected '; } .person dd + dd { grid-column: 1; } .facts { gap: var(--space-md) var(--space-lg); } }
+@media print { header, form, .letters { display: none; } body { font-size: 10pt; } a { color: inherit; text-decoration: none; } }
