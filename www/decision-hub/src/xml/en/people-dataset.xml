@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" id="people-dataset">
+  <head>
+    <title>The people dataset</title>
+    <summary>Where the records come from, how they become one person, and how good the result is.</summary>
+  </head>
+  <?hub dataset?>
+  <db:section>
+    <db:title>How records are joined</db:title>
+    <db:variablelist>
+      <db:varlistentry><db:term>Sure</db:term><db:listitem><db:para>The same email address or phone number and names that fit, the same LinkedIn profile, or the same name and company. Nicknames count: Pieter (Piet) Jansen is also Piet Jansen.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>Likely</db:term><db:listitem><db:para>The same full name, and no one else on your LinkedIn has it. Joined, and marked until you confirm it.</db:para></db:listitem></db:varlistentry>
+      <db:varlistentry><db:term>Possible</db:term><db:listitem><db:para>Namesakes, similar names, or a shared number under another name, as in a family. Not joined until you say so.</db:para></db:listitem></db:varlistentry>
+    </db:variablelist>
+    <db:para>Your decisions win over every rule and stay when you import again.</db:para>
+  </db:section>
+  <db:section>
+    <db:title>Which value wins</db:title>
+    <db:para>Name, company and position come from LinkedIn, where people keep them up to date. Email addresses, phone numbers and the rest are kept from every record, each with its source. Of your LinkedIn messages, only who and when is used, never the text.</db:para>
+  </db:section>
+  <db:section>
+    <db:title>Take it with you</db:title>
+    <db:programlisting>singine people export people.csv
+silkpage people directory.html --worked ing</db:programlisting>
+  </db:section>
+</webpage>

@@ -19,6 +19,7 @@ import json
 import os
 import re
 import secrets
+import shlex
 import shutil
 import ssl
 import subprocess
@@ -37,6 +38,7 @@ STATE = Path(os.environ.get("SINGINE_GOVERNANCE", Path.home() / ".singine" / "go
 ASSETS = {
     "/tokens.css": (HOME / "core/src/css/lutino/tokens.css", "text/css"),
     "/governance.css": (HERE / "governance.css", "text/css"),
+    "/people.css": (HERE / "people.css", "text/css"),
     "/governance.js": (HERE / "governance.js", "text/javascript"),
 }
 SHOWN = 200_000          # characters of a payload shown on its page
@@ -71,7 +73,7 @@ def render(xml: bytes) -> bytes:
 
 def standalone(page: bytes) -> bytes:
     """The same page with its styles inside it, so the file can be moved or sent."""
-    css = "\n".join(ASSETS[a][0].read_text(encoding="utf-8") for a in ("/tokens.css", "/governance.css"))
+    css = "\n".join(ASSETS[a][0].read_text(encoding="utf-8") for a in ASSETS if a.endswith(".css"))
     text = re.sub(r'<link rel="stylesheet"[^>]*>|<script src=[^>]*></script>', "", page.decode("utf-8"))
     return text.replace("</head>", f"<style>\n{css}\n</style></head>", 1).encode("utf-8")
 
@@ -107,6 +109,22 @@ def layout():
 
     walk(root.find("toc"), "/")
     return title, pages
+
+
+def directory(mark: str) -> dict:
+    """What <?hub directory worked=Collibra?> asks singine: everyone who fits, on one page."""
+    return {**dict(x.split("=", 1) for x in shlex.split(mark)[1:] if "=" in x), "all": "yes"}
+
+
+def marks_of(source: ET.Element) -> set:
+    return {(e.text or "").partition(" ")[2].strip() for e in source.iter(ET.PI)}
+
+
+def companies() -> list:
+    """The companies that have a directory of who worked there."""
+    asked = [directory(mark).get("worked") for name in layout()[1].values() for mark in sorted(marks_of(page(name)))
+             if mark.startswith("directory")]
+    return list(dict.fromkeys(c for c in asked if c))
 
 
 def documents(root: Path) -> ET.Element:
@@ -176,11 +194,17 @@ class Handler(SimpleHTTPRequestHandler):
         hub = ET.Element("hub")
         nav = ET.SubElement(hub, "nav", title=title)
         unread = sum(m["state"] == "new" for m in self.server.m.listing(ME))
-        for where, name in pages.items():
-            entry = ET.SubElement(nav, "entry", href=where, count=str(unread if name == "inbox.xml" else 0))
-            entry.text = page(name).findtext("head/title")
+        entries = {}
+        for where, name in pages.items():               # a page below another goes under it
+            above = entries.get(where[:where.rstrip("/").rfind("/") + 1]) if where.count("/") > 2 else None
+            entry = ET.SubElement(nav if above is None else above, "entry", href=where,
+                                  count=str(unread if name == "inbox.xml" else 0))
+            entries[where] = entry
+            entry.set("title", page(name).findtext("head/title"))
             if where == path:
                 entry.set("current", "yes")
+            elif where != "/" and path.startswith(where):
+                entry.set("current", "within")
         hub.extend(parts)
         self._send(code, render(ET.tostring(hub, encoding="utf-8")))
 
@@ -252,6 +276,9 @@ class Handler(SimpleHTTPRequestHandler):
             if not kafka.group(2):
                 return self._see(path + "/")
             return self._kafka(kafka.group(1), kafka.group(3), kafka.group(4), kafka.group(5))
+        person = re.fullmatch(r"/people/([0-9a-f]{16})(/?)", path)
+        if person:
+            return self._person(person.group(1)) if person.group(2) else self._see(path + "/")
         feed = re.fullmatch(r"/feeds/([0-9a-f]{16})(?:/([0-9a-f]{16}))?(/?)", path)
         if feed:
             return self._feed(*feed.groups())
@@ -266,7 +293,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self._page(404, element("error", "There is no page here."))
         source, code = page(pages[path]), 200
         parts = [source]
-        marks = {(e.text or "").partition(" ")[2].strip() for e in source.iter(ET.PI)}
+        marks = marks_of(source)
         desk = None
         if marks & {"topics", "results", "sources", "done"}:
             try:
@@ -286,6 +313,21 @@ class Handler(SimpleHTTPRequestHandler):
             parts.append(documents(self.server.site))
         if "feeds" in marks:
             parts.append(feeds.listing())
+        listed = next((x for x in sorted(marks) if x in ("people", "dataset") or x.startswith("directory")), None)
+        if listed:
+            asked = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            query = {**{k: v[0] for k, v in asked.items() if k == "sort"}, **directory(listed)} \
+                if listed.startswith("directory") else \
+                {k: v[0] for k, v in asked.items() if listed == "people" and k != "all"}
+            try:
+                status, found = self._ask("/people" + ("/dataset" if listed == "dataset" else "")
+                                          + (f"?{urllib.parse.urlencode(query)}" if query else ""))
+                if status != 200:
+                    return self._page(status, found, path=path)
+                parts.append(found)
+            except SingineDown:
+                code = 502
+                parts.append(element("down"))
         if "kafka" in marks:
             try:
                 parts.append(self._ask("/kafka")[1])
@@ -347,6 +389,10 @@ class Handler(SimpleHTTPRequestHandler):
             except SingineDown:
                 pass
         self._page(200, *parts, path="/feeds/")
+
+    def _person(self, key: str) -> None:
+        status, found = self._ask(f"/people/{key}?" + urllib.parse.urlencode({"worked": ",".join(companies())}))
+        self._page(status, *([found, self._ask("/desk")[1]] if status == 200 else [found]), path="/people/")
 
     def _topic(self, tid: str) -> None:
         status, found = self._ask(f"/topics/{tid}")
@@ -420,6 +466,15 @@ class Handler(SimpleHTTPRequestHandler):
             if change.group(2) == "note":
                 ask["next"] = form.get("next", "")
             return self._change(self.path, ask)
+        if self.path == "/people":                      # same person or not; worked at a company or not
+            ask = {k: form.get(k, "") for k in (("id", "company") if "company" in form else ("left", "right"))}
+            ask["verdict"] = form.get("verdict", "")
+            status, found = self._ask("/people", json.dumps(ask).encode(), "application/json")
+            if status != 201:
+                return self._page(status, found, path="/people/")
+            back = form.get("back", "")
+            ours = re.sub(r"\?sort=[a-z]+\Z", "", back) in layout()[1]
+            return self._see(back if ours else f"/people/{found.find('person').get('id')}/")
         if self.path == "/sources/dismiss":
             feeds.dismiss(form.get("ref", ""))
             return self._see("/sources/")

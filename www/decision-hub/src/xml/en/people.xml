@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="people">
+  <head>
+    <title>People</title>
+    <summary>Everyone in your contacts and on your LinkedIn, one record each.</summary>
+  </head>
+  <?hub people?>
+</webpage>

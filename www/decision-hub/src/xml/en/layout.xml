@@ -1,7 +1,10 @@
 <?xml version="1.0"?>
 <!-- Decision Hub. `silkpage serve` reads this file for the navigation and the
-     pages. <?hub topics|results|inbox|documents?> in a page marks where it
-     puts live data; a static build leaves those places empty. -->
+     pages. <?hub topics|results|people|inbox|documents?> in a page marks where it
+     puts live data; a static build leaves those places empty.
+     <?hub directory worked=Acme?> is one page with everyone who works or worked
+     there; never=Acme has the others; without either, everyone. An entry inside
+     another entry shows in the second row of the navigation. -->
 <layout>
   <config param="title" value="Decision Hub"/>
 
@@ -11,6 +14,12 @@
   </copyright>
 
   <toc page="index.xml" filename="index.html">
+    <tocentry page="people.xml" dir="people" filename="index.html">
+      <tocentry page="people-everyone.xml" dir="everyone" filename="index.html"/>
+      <tocentry page="people-collibra.xml" dir="collibra" filename="index.html"/>
+      <tocentry page="people-others.xml" dir="others" filename="index.html"/>
+      <tocentry page="people-dataset.xml" dir="dataset" filename="index.html"/>
+    </tocentry>
     <tocentry page="sources.xml" dir="sources" filename="index.html"/>
     <tocentry page="done.xml" dir="done" filename="index.html"/>
     <tocentry page="inbox.xml" dir="inbox" filename="index.html"/>

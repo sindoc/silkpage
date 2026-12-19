@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="people-collibra">
+  <head>
+    <title>Collibrians</title>
+    <summary>Who works at Collibra, and who used to.</summary>
+  </head>
+  <?hub directory worked=Collibra?>
+</webpage>

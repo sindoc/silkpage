@@ -16,3 +16,7 @@ tools/docbook-xsl/
 tools/docbook-website/
 tools/calabash/
 tools/saxon/
+
+# people directories hold other people's details
+/directory*.html
+/people*.html
