@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="time-season">
+  <head>
+    <title>This season</title>
+    <summary>Thirteen weeks at a time, and the same season one turn earlier and later.</summary>
+  </head>
+  <?hub time season?>
+</webpage>

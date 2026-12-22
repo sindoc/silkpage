@@ -25,6 +25,7 @@ import ssl
 import subprocess
 import sys
 import urllib.parse
+import urllib.request
 import xml.etree.ElementTree as ET
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -39,9 +40,31 @@ ASSETS = {
     "/tokens.css": (HOME / "core/src/css/lutino/tokens.css", "text/css"),
     "/governance.css": (HERE / "governance.css", "text/css"),
     "/people.css": (HERE / "people.css", "text/css"),
+    "/time.css": (HERE / "time.css", "text/css"),
     "/governance.js": (HERE / "governance.js", "text/javascript"),
+    "/time.js": (HERE / "time.js", "text/javascript"),
+    "/people.js": (HERE / "people.js", "text/javascript"),
 }
 SHOWN = 200_000          # characters of a payload shown on its page
+PICTURE_MOST = 3 * 1024 * 1024
+
+
+def picture_type(data: bytes) -> str:
+    return ("image/jpeg" if data[:3] == b"\xff\xd8\xff" else "image/png" if data[:4] == b"\x89PNG"
+            else "image/webp" if data[8:12] == b"WEBP" else "image/gif" if data[:3] == b"GIF" else "application/octet-stream")
+
+
+def fetch_picture(url: str) -> bytes:
+    """An image you dropped from another tab, such as a LinkedIn profile picture: https only, 3 MB at most."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or not parts.hostname:
+        raise RuntimeError("Drop or paste the picture itself, or an https address of one.")
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "image/*"})
+    with urllib.request.urlopen(request, timeout=20) as r:
+        data = r.read(PICTURE_MOST + 1)
+    if len(data) > PICTURE_MOST:
+        raise RuntimeError("That picture is larger than 3 MB.")
+    return data
 ME = "silkpage"
 
 
@@ -171,7 +194,7 @@ class Handler(SimpleHTTPRequestHandler):
         else:
             self.send_header("Content-Security-Policy",
                              "default-src 'none'; style-src 'self'; script-src 'self'; "
-                             "img-src 'self' https:; media-src https:; "
+                             "img-src 'self' https: blob:; media-src https:; connect-src 'self'; "
                              "form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
         super().end_headers()
 
@@ -276,9 +299,37 @@ class Handler(SimpleHTTPRequestHandler):
             if not kafka.group(2):
                 return self._see(path + "/")
             return self._kafka(kafka.group(1), kafka.group(3), kafka.group(4), kafka.group(5))
+        face = re.fullmatch(r"/people/([0-9a-f]{16})/picture", path)
+        if face:                                        # a person's picture, as you gave it
+            try:
+                status, data = self.server.m.call(ME, self.server.session["url"] + path)
+            except OSError as exc:
+                raise SingineDown(str(exc))
+            if status != 200:
+                return self._send(404, b"No picture", "text/plain")
+            return self._send(200, data, picture_type(data))
         person = re.fullmatch(r"/people/([0-9a-f]{16})(/?)", path)
         if person:
             return self._person(person.group(1)) if person.group(2) else self._see(path + "/")
+        keep = re.fullmatch(r"/time/occasions/(birthdays\.(?:csv|ics))", path)
+        if keep:                                        # the birthdays, as a file to keep
+            try:
+                status, data = self.server.m.call(ME, self.server.session["url"] + "/time/occasions/" + keep.group(1))
+            except OSError as exc:
+                raise SingineDown(str(exc))
+            if status != 200:
+                return self._page(status, ET.fromstring(data), path="/time/")
+            kind = "text/csv" if keep.group(1).endswith(".csv") else "text/calendar"
+            return self._send(200, data, kind, Content_Disposition=f'attachment; filename="{keep.group(1)}"')
+        when = re.fullmatch(r"/time/(year|season|week|day|plan)/([0-9-]{4,10})(/?)", path)
+        if when:
+            return self._time(when.group(1), when.group(2)) if when.group(3) else self._see(path + "/")
+        if path.rstrip("/") == "/time/day":             # a date typed in, in either calendar; today without one
+            asked = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("date", [""])[0]
+            status, found = self._ask("/time/day/" + urllib.parse.quote(asked.replace("/", "-"), safe=""))
+            if status != 200:
+                return self._page(status, found, path="/time/")
+            return self._see(f"/time/day/{found.find('date').get('id')}/")
         feed = re.fullmatch(r"/feeds/([0-9a-f]{16})(?:/([0-9a-f]{16}))?(/?)", path)
         if feed:
             return self._feed(*feed.groups())
@@ -322,6 +373,16 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 status, found = self._ask("/people" + ("/dataset" if listed == "dataset" else "")
                                           + (f"?{urllib.parse.urlencode(query)}" if query else ""))
+                if status != 200:
+                    return self._page(status, found, path=path)
+                parts.append(found)
+            except SingineDown:
+                code = 502
+                parts.append(element("down"))
+        clock = next((x for x in sorted(marks) if x.split(" ")[0] == "time"), None)
+        if clock:                                       # the circle, or the week, season or cycles of today
+            try:
+                status, found = self._ask("/" + clock.replace(" ", "/"))
                 if status != 200:
                     return self._page(status, found, path=path)
                 parts.append(found)
@@ -394,6 +455,38 @@ class Handler(SimpleHTTPRequestHandler):
         status, found = self._ask(f"/people/{key}?" + urllib.parse.urlencode({"worked": ",".join(companies())}))
         self._page(status, *([found, self._ask("/desk")[1]] if status == 200 else [found]), path="/people/")
 
+    def _time(self, kind: str, key: str) -> None:
+        """A time entity: a year, a season, a week or a day."""
+        if kind == "season" and key.count("-") == 2:    # named by its first day: go to its own name
+            status, found = self._ask(f"/time/day/{key}")
+            if status == 200:
+                return self._see(f"/time/season/{found.find('date/season').get('id')}/")
+        else:
+            status, found = self._ask(f"/time/{kind}/{key}")
+        self._page(status, found, path=f"/time/{kind}/" if kind in ("season", "week") else "/time/")
+
+    def _put(self, form: dict) -> None:
+        """Put a topic on a day, week or season, take it off one, or accept a day's plan, or undo; singine may refuse."""
+        if form.get("undo"):
+            status, found = self._ask("/time", json.dumps({"undo": form["undo"]}).encode(), "application/json")
+            return self._see("/time/") if status == 201 else self._page(status, found, path="/time/")
+        if form.get("plan"):
+            ask = {k: v for k, v in form.items() if k == "plan" or k.startswith("block-")}
+            status, found = self._ask("/time", json.dumps(ask).encode(), "application/json")
+            return self._see(f"/time/day/{found.get('date')}/") if status == 201 else self._page(status, found, path="/time/")
+        ask = {k: form.get(k, "") for k in ("topic", "kind", "date", "repeat", "remove")}
+        if form.get("on"):
+            ask["kind"], _, ask["date"] = form["on"].partition(" ")
+        status, topic = self._ask("/time", json.dumps(ask).encode(), "application/json")
+        if status != 201:
+            return self._page(status, topic, path="/time/")
+        if ask["remove"]:
+            back = form.get("back", "")
+            ours = re.fullmatch(r"/time/(day|week|season)/[0-9-]{4,10}/|/topics/[0-9a-f]{16}/", back)
+            return self._see(back if ours else "/time/")
+        put = topic.findall("when")[-1]
+        self._see(f"/time/{'season' if put.get('kind') == 'season' else 'week'}/{put.get('date')}/")
+
     def _topic(self, tid: str) -> None:
         status, found = self._ask(f"/topics/{tid}")
         parts = [found]
@@ -430,6 +523,28 @@ class Handler(SimpleHTTPRequestHandler):
             shown.append(element("payload", m.payload(message).decode("utf-8", "replace")[:SHOWN]))
         self._page(200, shown)
 
+    def _picture(self, key: str) -> None:
+        """Give a person a picture: its bytes, pasted or dropped on the page; or {url}: an image address
+        dropped from another tab, fetched here; or {remove: true}."""
+        kind = self.headers.get_content_type()
+        if kind.startswith("image/"):
+            data = self._body(PICTURE_MOST)
+        else:
+            try:
+                ask = json.loads(self._body(4096) or b"{}")
+            except ValueError:
+                raise self.server.m.Refused("Send a picture, {url} or {remove: true}.")
+            data = b"" if ask.get("remove") is True else fetch_picture(str(ask.get("url", "")))
+        try:
+            status, answer = self.server.m.call(ME, self.server.session["url"] + f"/people/{key}/picture",
+                                                data, "application/octet-stream")
+        except OSError as exc:
+            raise SingineDown(str(exc))
+        found = ET.fromstring(answer)
+        if status != 201:
+            return self._json(status, {"error": found.text or "singine refused the picture"})
+        self._json(201, dict(found.attrib))
+
     def _body(self, limit: int) -> bytes:
         length = self.headers.get("Content-Length", "")
         if not length.isdigit() or int(length) > limit:
@@ -448,6 +563,9 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(201, self.server.send(m.parse(self._body(m.MAX_MESSAGE))))
         if not self._from_our_page():
             return self._send(403, b"Forbidden", "text/plain")
+        face = re.fullmatch(r"/people/([0-9a-f]{16})/picture", self.path)
+        if face:
+            return self._picture(face.group(1))
         form = {k: v[0] for k, v in urllib.parse.parse_qs(self._body(4096).decode("utf-8", "replace")).items()}
         decision = re.fullmatch(r"/inbox/([0-9a-f]{16})/decision", self.path)
         if decision:
@@ -466,6 +584,12 @@ class Handler(SimpleHTTPRequestHandler):
             if change.group(2) == "note":
                 ask["next"] = form.get("next", "")
             return self._change(self.path, ask)
+        if self.path == "/time/birthdays":              # keep a birthday, rename one, or forget one
+            ask = {k: form.get(k, "") for k in ("birthday", "day", "relation", "was")}
+            if form.get("forget"):
+                ask = {"forget": form["forget"]}
+            status, found = self._ask("/time", json.dumps(ask).encode(), "application/json")
+            return self._see("/time/birthdays/") if status == 201 else self._page(status, found, path="/time/birthdays/")
         if self.path == "/people":                      # same person or not; worked at a company or not
             ask = {k: form.get(k, "") for k in (("id", "company") if "company" in form else ("left", "right"))}
             ask["verdict"] = form.get("verdict", "")
@@ -475,6 +599,8 @@ class Handler(SimpleHTTPRequestHandler):
             back = form.get("back", "")
             ours = re.sub(r"\?sort=[a-z]+\Z", "", back) in layout()[1]
             return self._see(back if ours else f"/people/{found.find('person').get('id')}/")
+        if self.path == "/time":
+            return self._put(form)
         if self.path == "/sources/dismiss":
             feeds.dismiss(form.get("ref", ""))
             return self._see("/sources/")

@@ -8,6 +8,7 @@
     exclude-result-prefixes="db xlink">
   <xsl:output method="html" encoding="UTF-8" indent="no" doctype-system="about:legacy-compat"/>
   <xsl:include href="people.xsl"/>
+  <xsl:include href="time.xsl"/>
   <xsl:variable name="hub" select="/hub"/>
 
   <xsl:template match="/hub">
@@ -25,7 +26,10 @@
         <link rel="stylesheet" href="/tokens.css"/>
         <link rel="stylesheet" href="/governance.css"/>
         <link rel="stylesheet" href="/people.css"/>
+        <link rel="stylesheet" href="/time.css"/>
         <script src="/governance.js" defer="defer"></script>
+        <script src="/time.js" defer="defer"></script>
+        <script src="/people.js" defer="defer"></script>
       </head>
       <body>
         <xsl:if test="$hub">
@@ -76,6 +80,7 @@
       <xsl:when test="$what = 'dataset'"><xsl:apply-templates select="$hub/dataset | $hub/down" mode="list"/></xsl:when>
       <xsl:when test="$what = 'people'"><xsl:apply-templates select="$hub/people | $hub/down" mode="list"/></xsl:when>
       <xsl:when test="starts-with($what, 'directory')"><xsl:apply-templates select="$hub/people" mode="directory"/><xsl:apply-templates select="$hub/down" mode="list"/></xsl:when>
+      <xsl:when test="$what = 'time' or starts-with($what, 'time ')"><xsl:apply-templates select="$hub/time | $hub/down" mode="list"/></xsl:when>
       <xsl:when test="$what = 'feeds'"><xsl:apply-templates select="$hub/feeds" mode="list"/></xsl:when>
       <xsl:when test="$what = 'documents'"><xsl:apply-templates select="$hub/documents" mode="list"/></xsl:when>
       <xsl:when test="$hub/down"><xsl:if test="$what = 'topics'"><p class="failed">Singine is not running. Start it with <code>singine up</code>, then reload this page.</p></xsl:if></xsl:when>
@@ -243,6 +248,7 @@
             </form>
           </xsl:if>
         </xsl:if>
+        <xsl:call-template name="topic-dates"/>
         <xsl:if test="$hub/inbox/message[@subject=$id]">
           <h2>Messages</h2>
           <ul class="list">

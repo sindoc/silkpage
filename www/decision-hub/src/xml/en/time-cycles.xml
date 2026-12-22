@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="time-cycles">
+  <head>
+    <title>Cycles</title>
+    <summary>Everything that comes back, and how long its turn takes.</summary>
+  </head>
+  <?hub time cycles?>
+</webpage>
