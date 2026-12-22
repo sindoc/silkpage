@@ -38,14 +38,14 @@
           <div>
             <xsl:if test="not(year/@today)"><xsl:apply-templates select="year" mode="facts"/></xsl:if>
             <xsl:apply-templates select="ahead"/>
-            <h2>Put a topic on a date</h2>
+            <h2><xsl:call-template name="icon"><xsl:with-param name="name">plus</xsl:with-param></xsl:call-template>Put a topic on a date</h2>
             <xsl:call-template name="put"/>
             <form method="get" action="/time/day/"><label for="go">Open a day</label><input id="go" name="date" required="required" placeholder="1405-10-01 or 2026-12-22"/><button>Open</button></form>
           </div>
         </div>
         <xsl:apply-templates select="year" mode="discs"/>
         <xsl:if test="week">
-          <h2 xmlns="">This week: <xsl:value-of select="week/@gregorian"/>, <bdi lang="fa"><xsl:value-of select="week/@jalali"/></bdi></h2>
+          <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">calendar-week</xsl:with-param></xsl:call-template>This week: <xsl:value-of select="week/@gregorian"/>, <bdi lang="fa"><xsl:value-of select="week/@jalali"/></bdi></h2>
           <xsl:apply-templates select="week" mode="week"/>
         </xsl:if>
         <xsl:apply-templates select="saturday"/>
@@ -57,7 +57,7 @@
       <xsl:when test="week">
         <xsl:apply-templates select="week" mode="dates"/>
         <xsl:apply-templates select="week" mode="week"/>
-        <h2 xmlns="">Put a topic in this week</h2>
+        <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">plus</xsl:with-param></xsl:call-template>Put a topic in this week</h2>
         <xsl:call-template name="put"><xsl:with-param name="in" select="week"/></xsl:call-template>
         <xsl:apply-templates select="week" mode="turns"/>
       </xsl:when>
@@ -164,7 +164,7 @@
 
   <!-- ── a day's work blocks, with a topic in each ── -->
   <xsl:template match="saturday">
-    <h2 xmlns="">Saturday <xsl:value-of select="concat(@g, ' ', @gmonth)"/>, <bdi lang="fa"><xsl:value-of select="concat(@jfa, ' ', @jmonthfa)"/></bdi></h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">calendar-days</xsl:with-param></xsl:call-template>Saturday <xsl:value-of select="concat(@g, ' ', @gmonth)"/>, <bdi lang="fa"><xsl:value-of select="concat(@jfa, ' ', @jmonthfa)"/></bdi></h2>
     <p xmlns="">
       <xsl:choose>
         <xsl:when test="@accepted='yes'">The plan is accepted. <a href="/time/plan/{@first}/">Change it</a></xsl:when>
@@ -195,7 +195,7 @@
               <xsl:if test="@why != ''"><span class="side"> Proposed because: <xsl:value-of select="@why"/></span></xsl:if>
             </p>
           </xsl:for-each>
-          <button>Accept this plan</button>
+          <button><xsl:call-template name="icon"><xsl:with-param name="name">circle-check</xsl:with-param></xsl:call-template>Accept this plan</button>
         </form>
       </xsl:when>
       <xsl:otherwise><p xmlns="">There are no work blocks on this day.</p></xsl:otherwise>
@@ -204,7 +204,7 @@
   </xsl:template>
 
   <xsl:template match="changes">
-    <h2 xmlns="">Last changes</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">pen-to-square</xsl:with-param></xsl:call-template>Last changes</h2>
     <ul class="changes" xmlns="">
       <xsl:for-each select="change">
         <li><span class="side"><xsl:value-of select="@at"/></span><xsl:text> </xsl:text><xsl:value-of select="."/><xsl:text> </xsl:text>
@@ -218,7 +218,7 @@
   </xsl:template>
 
   <xsl:template match="google">
-    <h2 xmlns="">Google Calendar</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">calendar-days</xsl:with-param></xsl:call-template>Google Calendar</h2>
     <p xmlns="">
       <xsl:value-of select="@calendar"/>
       <xsl:if test="@read">, read <xsl:value-of select="@read"/></xsl:if>
@@ -231,7 +231,7 @@
   </xsl:template>
 
   <xsl:template match="ahead">
-    <h2 xmlns="">Next stops</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">hourglass-half</xsl:with-param></xsl:call-template>Next stops</h2>
     <ol class="stops" xmlns="">
       <xsl:for-each select="stop">
         <li class="{name(*)}">
@@ -305,7 +305,7 @@
             </xsl:otherwise>
           </xsl:choose>
           <xsl:call-template name="repeats"/>
-          <button>Put it there</button>
+          <button><xsl:call-template name="icon"><xsl:with-param name="name">calendar-days</xsl:with-param></xsl:call-template>Put it there</button>
         </form>
       </xsl:otherwise>
     </xsl:choose>
@@ -313,7 +313,7 @@
 
   <!-- on a topic's own page -->
   <xsl:template name="topic-dates">
-    <h2 xmlns="">Dates</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">calendar-days</xsl:with-param></xsl:call-template>Dates</h2>
     <xsl:if test="when">
       <ul class="here" xmlns="">
         <xsl:for-each select="when">
@@ -378,7 +378,7 @@
     </div>
     <xsl:if test="not(@opens)"><p xmlns="">Nothing from your calendar here. Read it in with <code>singine calendar import FILE.ics</code>.</p></xsl:if>
     <xsl:if test="stream">
-      <h2 xmlns="">Planned hours</h2>
+      <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">clock</xsl:with-param></xsl:call-template>Planned hours</h2>
       <xsl:variable name="most"><xsl:for-each select="stream"><xsl:sort select="@minutes" data-type="number" order="descending"/><xsl:if test="position()=1"><xsl:value-of select="@minutes"/></xsl:if></xsl:for-each></xsl:variable>
       <table class="streams" xmlns=""><tbody>
         <xsl:for-each select="stream"><xsl:sort select="@minutes" data-type="number" order="descending"/>
@@ -431,7 +431,7 @@
   <xsl:template match="date">
     <xsl:apply-templates select="." mode="dates"/>
     <xsl:apply-templates select="." mode="week"/>
-    <h2 xmlns="">Put a topic on this day</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">plus</xsl:with-param></xsl:call-template>Put a topic on this day</h2>
     <xsl:call-template name="put"><xsl:with-param name="in" select="."/></xsl:call-template>
     <xsl:apply-templates select="." mode="turns"/>
   </xsl:template>
@@ -460,13 +460,13 @@
       </xsl:for-each></tbody>
     </table></div>
     <p class="side" xmlns="">Weekly routines are left out here; they are on each week's page.</p>
-    <h2 xmlns="">Put a topic in this season</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">plus</xsl:with-param></xsl:call-template>Put a topic in this season</h2>
     <xsl:choose>
       <xsl:when test="$hub/time/choose/option">
         <form method="post" action="/time" class="put" xmlns=""><input type="hidden" name="on" value="season {@first}"/>
           <label>Topic <select name="topic"><xsl:for-each select="$hub/time/choose/option"><option value="{@id}"><xsl:value-of select="."/></option></xsl:for-each></select></label>
           <label>Comes back <select name="repeat"><option value="">Never: once</option><option value="yearly-jalali">Every <xsl:value-of select="@name"/></option></select></label>
-          <button>Put it there</button></form>
+          <button><xsl:call-template name="icon"><xsl:with-param name="name">calendar-days</xsl:with-param></xsl:call-template>Put it there</button></form>
       </xsl:when>
       <xsl:otherwise><p xmlns="">There is no open topic.</p></xsl:otherwise>
     </xsl:choose>
@@ -475,12 +475,12 @@
 
   <!-- ── what comes back ── -->
   <xsl:template match="cycles">
-    <h2 xmlns="">Topics</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">table-list</xsl:with-param></xsl:call-template>Topics</h2>
     <xsl:choose>
       <xsl:when test="topic"><ul class="here" xmlns=""><xsl:for-each select="topic"><li><a href="/topics/{@id}/"><xsl:value-of select="."/></a><span class="side"><xsl:text> </xsl:text><xsl:value-of select="@often"/><xsl:if test="@due != ''">, back on <a href="/time/day/{@due}/"><xsl:value-of select="@due"/></a></xsl:if></span></li></xsl:for-each></ul></xsl:when>
       <xsl:otherwise><p xmlns="">No topic comes back yet.</p></xsl:otherwise>
     </xsl:choose>
-    <h2 xmlns="">Routines</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">arrows-rotate</xsl:with-param></xsl:call-template>Routines</h2>
     <xsl:choose>
       <xsl:when test="event">
         <div class="scroll" xmlns=""><table><thead><tr><th scope="col">Stream</th><th scope="col">What</th><th scope="col">When</th><th scope="col">Time</th></tr></thead><tbody>
@@ -569,7 +569,7 @@
         <xsl:apply-templates select="ahead" mode="soon"/>
         <xsl:apply-templates select="people"/>
         <xsl:if test="holidays">
-          <h2 xmlns="">Holidays of other countries</h2>
+          <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">flag</xsl:with-param></xsl:call-template>Holidays of other countries</h2>
           <ul class="here" xmlns=""><xsl:for-each select="holidays"><li><xsl:value-of select="@name"/><span class="side"> · read from Google on <xsl:value-of select="@taken"/>, covers <xsl:value-of select="concat(substring(@first, 1, 4), ' to ', substring(@last, 1, 4))"/></span></li></xsl:for-each></ul>
           <p class="side" xmlns="">Read them again with <code>singine calendar holidays refresh</code>.</p>
         </xsl:if>
@@ -578,13 +578,18 @@
     <xsl:apply-templates select="ahead" mode="year"/>
   </xsl:template>
 
+  <!-- what kind of occasion: a birthday, Iran by the Jalali (solar) or the Hijri (lunar) calendar, another country -->
+  <xsl:template name="kind-icon">
+    <span class="icon k-{@kind} i-{substring-before(substring-after('|birthday:cake-candles|iran:sun|hijri:moon|country:flag|', concat('|', @kind, ':')), '|')}" aria-hidden="true" xmlns=""></span>
+  </xsl:template>
+
   <xsl:template match="ahead" mode="soon">
-    <h2 xmlns="">The next 30 days</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">hourglass-half</xsl:with-param></xsl:call-template>The next 30 days</h2>
     <ol class="stops" xmlns="">
       <xsl:for-each select="occasion[@in &lt;= 30]">
         <li class="{@kind}">
           <a class="when" href="/time/day/{@date}/"><time datetime="{@date}"><xsl:value-of select="concat(@g, ' ', @gmonth)"/></time><bdi lang="fa"><xsl:value-of select="concat(@jfa, ' ', @jmonthfa)"/></bdi></a>
-          <span><span class="key {@kind}"></span><xsl:if test="@country"><xsl:value-of select="concat(@country, ': ')"/></xsl:if><xsl:value-of select="@name"/><xsl:if test="@holiday = 'yes'"><span class="holiday"> holiday</span></xsl:if>
+          <span><xsl:call-template name="kind-icon"/><xsl:if test="@country"><xsl:value-of select="concat(@country, ': ')"/></xsl:if><xsl:value-of select="@name"/><xsl:if test="@holiday = 'yes'"><span class="holiday"> holiday</span></xsl:if>
             <span class="side"><xsl:choose><xsl:when test="@in = 0">today</xsl:when><xsl:when test="@in = 1">tomorrow</xsl:when><xsl:otherwise>in <xsl:value-of select="@in"/> days</xsl:otherwise></xsl:choose></span></span>
         </li>
       </xsl:for-each>
@@ -592,17 +597,17 @@
   </xsl:template>
 
   <xsl:template match="people">
-    <h2 xmlns="">Birthdays kept</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">cake-candles</xsl:with-param></xsl:call-template>Birthdays kept</h2>
     <xsl:choose>
       <xsl:when test="person">
-        <p xmlns=""><xsl:value-of select="@count"/> people, each by the date they remember: <a href="/time/occasions/birthdays.csv" download="birthdays.csv">download as CSV</a> or <a href="/time/occasions/birthdays.ics" download="birthdays.ics">as a calendar (.ics)</a>. <a href="/time/birthdays/">Add or change one</a>.</p>
+        <p xmlns=""><xsl:value-of select="@count"/> people, each by the date they remember: <a href="/time/occasions/birthdays.csv" download="birthdays.csv"><xsl:call-template name="icon"><xsl:with-param name="name">download</xsl:with-param></xsl:call-template>download as CSV</a> or <a href="/time/occasions/birthdays.ics" download="birthdays.ics"><xsl:call-template name="icon"><xsl:with-param name="name">download</xsl:with-param></xsl:call-template>as a calendar (.ics)</a>. <a href="/time/birthdays/">Add or change one</a>.</p>
       </xsl:when>
       <xsl:otherwise><p xmlns="">None yet. <a href="/time/birthdays/">Add one</a>.</p></xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 
   <xsl:template match="ahead" mode="year">
-    <h2 xmlns="">The coming year, in three calendars</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">table-list</xsl:with-param></xsl:call-template>The coming year, in three calendars</h2>
     <div class="scroll" xmlns=""><table class="occasions-table">
       <thead><tr><th scope="col">Gregorian</th><th scope="col">Jalali</th><th scope="col">Hijri</th><th scope="col">Occasion</th><th scope="col">In</th></tr></thead>
       <tbody>
@@ -614,7 +619,7 @@
             <td><a href="/time/day/{@date}/"><xsl:value-of select="concat(@weekday, ' ', @g, ' ', @gmonth, ' ', @gyear)"/></a></td>
             <td lang="fa" dir="rtl"><xsl:value-of select="concat(@jfa, ' ', @jmonthfa)"/></td>
             <td lang="fa" dir="rtl"><xsl:value-of select="concat(@hfa, ' ', @hmonthfa)"/></td>
-            <td><span class="key {@kind}"></span><xsl:if test="@country"><xsl:value-of select="concat(@country, ': ')"/></xsl:if><xsl:value-of select="@name"/>
+            <td><xsl:call-template name="kind-icon"/><xsl:if test="@country"><xsl:value-of select="concat(@country, ': ')"/></xsl:if><xsl:value-of select="@name"/>
               <xsl:if test="@holiday = 'yes'"><span class="holiday"> holiday</span></xsl:if>
               <xsl:if test="@remembered"><span class="side"> · remembered as <bdi><xsl:value-of select="@remembered"/></bdi></span></xsl:if><xsl:if test="@notes"><span class="side"> · <xsl:value-of select="@notes"/></span></xsl:if>
               <xsl:if test="@fa != ''"><xsl:text> </xsl:text><span class="side" lang="fa" dir="rtl"><xsl:value-of select="@fa"/></span></xsl:if></td>
@@ -627,17 +632,17 @@
 
   <!-- ── birthdays: add one, or change, rename or forget one ── -->
   <xsl:template match="birthdays">
-    <h2 xmlns="">Add a birthday</h2>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">plus</xsl:with-param></xsl:call-template>Add a birthday</h2>
     <form method="post" action="/time/birthdays" class="put birthday-add" xmlns="">
       <label>Name <input name="birthday" required="required" maxlength="80" autocomplete="off"/></label>
       <label>Birthday <input name="day" required="required" placeholder="۱۳ تیر or Aug 9"/></label>
       <label>Notes <input name="notes" maxlength="500" placeholder="optional"/></label>
-      <button>Add</button>
+      <button><xsl:call-template name="icon"><xsl:with-param name="name">plus</xsl:with-param></xsl:call-template>Add</button>
     </form>
     <p class="side" xmlns="">Write the date the way the person remembers it: a Persian month (<bdi lang="fa">۱۳ تیر</bdi>) keeps it in the Jalali calendar, an English one (Aug 9) in the Gregorian. Latin letters for a Jalali month work too (13 Tir). The same name again replaces the date.</p>
 
-    <h2 xmlns=""><xsl:value-of select="count(person)"/> people, by whose day comes next</h2>
-    <p xmlns=""><a href="/time/occasions/birthdays.csv" download="birthdays.csv">Download as CSV</a> · <a href="/time/occasions/birthdays.ics" download="birthdays.ics">as a calendar (.ics)</a> · <a href="/time/occasions/">See them on the circle</a></p>
+    <h2 xmlns=""><xsl:call-template name="icon"><xsl:with-param name="name">cake-candles</xsl:with-param></xsl:call-template><xsl:value-of select="count(person)"/> people, by whose day comes next</h2>
+    <p xmlns=""><a href="/time/occasions/birthdays.csv" download="birthdays.csv"><xsl:call-template name="icon"><xsl:with-param name="name">download</xsl:with-param></xsl:call-template>Download as CSV</a> · <a href="/time/occasions/birthdays.ics" download="birthdays.ics"><xsl:call-template name="icon"><xsl:with-param name="name">download</xsl:with-param></xsl:call-template>as a calendar (.ics)</a> · <a href="/time/occasions/">See them on the circle</a></p>
     <div class="birthday-list" xmlns="">
       <xsl:for-each select="person">
         <div class="birthday-row">
@@ -646,7 +651,7 @@
             <label><span class="visually-hidden">Name</span><input name="birthday" value="{@name}" required="required" maxlength="80" aria-label="Name"/></label>
             <label><span class="visually-hidden">Birthday</span><input name="day" value="{@day}" required="required" aria-label="Birthday of {@name}"><xsl:if test="@calendar = 'jalali'"><xsl:attribute name="dir">rtl</xsl:attribute><xsl:attribute name="lang">fa</xsl:attribute></xsl:if></input></label>
             <label><span class="visually-hidden">Notes</span><input name="notes" value="{@notes}" maxlength="500" placeholder="notes" aria-label="Notes about {@name}"/></label>
-            <button>Save</button>
+            <button><xsl:call-template name="icon"><xsl:with-param name="name">floppy-disk</xsl:with-param></xsl:call-template>Save</button>
           </form>
           <span class="next side">
             <xsl:value-of select="@calendar"/>
@@ -655,7 +660,7 @@
           </span>
           <form method="post" action="/time/birthdays" class="birthday-forget">
             <input type="hidden" name="forget" value="{@name}"/>
-            <button class="quiet" aria-label="Forget {@name}'s birthday">Forget</button>
+            <button class="quiet" aria-label="Forget {@name}'s birthday"><xsl:call-template name="icon"><xsl:with-param name="name">trash-can</xsl:with-param></xsl:call-template>Forget</button>
           </form>
         </div>
       </xsl:for-each>
@@ -668,11 +673,11 @@
        new year at the top and the days aligned. Without script nothing shows. -->
   <xsl:template match="year" mode="discs">
     <section class="discs" id="discs" data-days="{@days}" data-first="{@first}" data-today="{@today}" data-year="{@id}" xmlns="">
-      <h2>The year on three discs</h2>
+      <h2><xsl:call-template name="icon"><xsl:with-param name="name">layer-group</xsl:with-param></xsl:call-template>The year on three discs</h2>
       <p class="side">The same year in three calendars, one disc each: Gregorian on top, Jalali in the middle, Hijri below. Tilt them apart or lay them flat; turn the slider to let each calendar start its year at the top, or line the days up. Pick a month on any disc to see where it falls on the others.</p>
       <div class="discs-controls">
         <div class="discs-modes" role="group" aria-label="View">
-          <button type="button" data-mode="layers" aria-pressed="true">Layers</button>
+          <button type="button" data-mode="layers" aria-pressed="true"><xsl:call-template name="icon"><xsl:with-param name="name">layer-group</xsl:with-param></xsl:call-template>Layers</button>
           <button type="button" data-mode="flat" aria-pressed="false">Flat</button>
         </div>
         <label class="discs-twist"><span>Each from its own new year</span>

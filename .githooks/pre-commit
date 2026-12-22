@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse a commit that adds user content (content-policy). Turn on with: make hooks
+exec python3 "$(git rev-parse --show-toplevel)/tools/content-check.py" --staged

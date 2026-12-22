@@ -1,0 +1,16 @@
+# Code may be committed to this public repository; user content may not.
+# Every tracked file must be allowed by content-policy. Make this check required on
+# main (Settings → Branches) so nothing that fails it can be merged.
+name: content
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  content-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Only code and SilkPage's own pages are committed
+        run: python3 tools/content-check.py --all

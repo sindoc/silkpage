@@ -168,3 +168,4 @@ rect.dot { fill: var(--lutino-white); stroke: var(--kind); stroke-width: 2; } re
 .today-dot { fill: var(--lutino-black); stroke: #ffffff; stroke-width: 1.5; }
 .centre .small { font-size: 13px; fill: #686562; } .centre .big { font-size: 24px; font-weight: 700; } .centre .hijri { fill: #008a17; font-size: 18px; }
 .discs-readout { min-height: 1.6em; text-align: center; }
+.icon.k-birthday, .icon.k-iran, .icon.k-hijri, .icon.k-country { color: var(--kind); }   /* the row has the kind class */

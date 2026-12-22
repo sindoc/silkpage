@@ -1,6 +1,6 @@
 .PHONY: help status check docs-html docs-clean website-preview core-dist test-case-01 \
         graph-site test-graph-site saxon website-tools code-to-commit test-code-to-commit \
-        wp-deliver wp-deliver-dir
+        wp-deliver wp-deliver-dir hooks content-check
 
 help:
 	@printf "silkpage commands:\n"
@@ -19,9 +19,17 @@ help:
 	@printf "  make test-code-to-commit Render a sample plan and check the pages and their links\n"
 	@printf "  make wp-deliver      Build the site and publish it into the singine WordPress (/silkpage/)\n"
 	@printf "  make wp-deliver-dir SRC=<dir>  Publish an existing HTML dir into WordPress\n"
+	@printf "  make hooks           Refuse commits that add user content (content-policy)\n"
+	@printf "  make content-check   Check every tracked file against content-policy\n"
 
 status:
 	git status -sb
+
+hooks:
+	git config core.hooksPath .githooks
+
+content-check:
+	python3 tools/content-check.py --all
 
 check:
 	@for x in make xsltproc xmllint tidy zip java javac ant; do \
