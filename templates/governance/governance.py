@@ -45,6 +45,7 @@ ASSETS = {
     "/time.js": (HERE / "time.js", "text/javascript"),
     "/people.js": (HERE / "people.js", "text/javascript"),
 }
+ASSETS.update({f"/icons/{svg.name}": (svg, "image/svg+xml") for svg in sorted((HERE / "icons").glob("*.svg"))})
 SHOWN = 200_000          # characters of a payload shown on its page
 PICTURE_MOST = 3 * 1024 * 1024
 

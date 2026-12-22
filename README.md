@@ -9,6 +9,70 @@ presentation layers.
 
 ---
 
+## SilkPage today, by example
+
+SilkPage was designed to keep **content apart from the code that renders it**. XML holds
+what you say, and XSL and CSS decide how it looks. It still works that way, and now it
+also has a request/response engine behind it: [singine](https://github.com/sindoc/singine).
+SilkPage renders the pages; singine answers them.
+
+### 🧭 The Decision Hub
+
+A local website for planning and governance: topics, time, people, feeds and messages.
+Every page is a request to singine over mutual TLS, answered in XML and rendered with
+XSLT 1.0 under a strict Content Security Policy (no inline scripts, no styles in markup).
+
+```bash
+singine up && bin/silkpage serve        # the hub, on https://localhost:8450/
+bin/silkpage render < answer.xml > page.html
+```
+
+| Page | What it shows |
+|---|---|
+| **Time** | The year wheel, seasons, weeks and days in the Gregorian and Jalali calendars, with the Hijri one alongside |
+| **Occasions** | Birthdays, Iran's Jalali and Hijri days and another country's holidays on one wheel. The Hijri year is a spiral. Downloads as CSV and ICS |
+| **Birthdays** | Add, change and forget a birthday, each in the calendar the person remembers it by |
+| **Three discs** | The same year on three stacked discs (Gregorian, Jalali, Hijri). Tilt them apart or lay them flat; a month on one shows where it falls on the others |
+| **People** | Everyone you know, from contacts and LinkedIn, each with a picture you paste in (⌘V) or drop |
+| **Feeds** | The RSS and Atom feeds you follow (`bin/silkpage feed add URL`) |
+
+### 🛠 Websites from XML
+
+```bash
+bin/silkpage build --site www/silkpage.markupware.com   # a DocBook Website site to HTML
+bin/silkpage serve site=www/silkpage.markupware.com     # build it and serve on :4250
+bin/silkpage graph ~/ws/ai                              # a website from a Logseq graph
+bin/silkpage commit                                     # the Code to Commit site for your repositories
+```
+
+### 🔒 Your content and the code
+
+This repository is public and holds **code only**: the stylesheets, scripts and templates
+that render pages, and SilkPage's own sites. Your content goes to a private repository
+(sindoc/private-content on Bitbucket, cloned at `~/ws/private-content`). That covers your
+pages, people, photos, birthdays, databases and reviews of your workspace.
+
+The rule is enforced, not just asked for:
+
+- **`content-policy`** names what may be committed: `allow` lines for code, `deny` lines
+  for user content wherever it turns up (`*.db`, `birthdays*`, `photos/*.xml`, keys,
+  tokens…). Anything no line names is refused, so a new site under `www/` is user content
+  until it is added.
+- **On GitHub:** `.github/workflows/content.yml` runs `tools/content-check.py --all` on every
+  push and pull request. Make it a required check on `main` and nothing that fails it can
+  be merged.
+- **Before each commit:** `make hooks` turns on `.githooks/pre-commit`, which refuses a
+  staged file the policy refuses.
+
+```bash
+make hooks                                  # once per clone
+make content-check                          # every tracked file against the policy
+python3 tools/content-check.py photos/x.xml # would this be refused?
+singine private save --push                 # your content, to the private repository
+```
+
+---
+
 ## History
 
 | Period | Host | VCS |

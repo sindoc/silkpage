@@ -1,0 +1,64 @@
+# What may be committed to this public repository: the code that renders pages, and
+# SilkPage's own sites. User content (your pages, people, photos, birthdays, databases,
+# reviews of your workspace) lives in the private content repository, sindoc/private-content
+# on Bitbucket, cloned at ~/ws/private-content: see README.md, "Your content and the code".
+# Checked by tools/content-check.py, on every push and pull request (.github/workflows/content.yml)
+# and before each commit (.githooks/pre-commit, after `make hooks`).
+
+# ── code ──
+allow .gitignore
+allow .github/**
+allow .githooks/**
+allow content-policy
+allow *.md
+allow LICENSES/**
+allow Makefile
+allow build.sh
+allow build.xpl
+allow bin/**
+allow core/**
+allow core+/**
+allow dev/**
+allow docs/**
+allow legal/**
+allow man/**
+allow site/**
+allow templates/**
+allow tests/**
+allow tools/**
+allow singine-logotype*.html
+
+# ── sites: SilkPage's own, and the Decision Hub's page shells ──
+# A new site under www/ is user content until it is named here.
+allow www/index.html
+allow www/silkpage.markupware.com/**
+allow www/dev.silkpage.markupware.com/**
+allow www/decision-hub/**
+allow www/app.lutino.io/**
+allow www/cdn.lutino.io/**
+allow www/lutino.io/**
+allow www/cv/**
+allow www/graph/**
+allow www/snippets/**
+
+# ── never, wherever it is ──
+deny www/**/photos/*.xml           # pages made from your photo library (the .tmpl template is code)
+deny **/*photo-classification*
+deny **/birthdays*
+deny **/people*.html
+deny **/directory*.html
+deny **/*.db
+deny **/*.sqlite
+deny **/*.sqlite3
+deny **/*.vcf
+deny **/Connections.csv
+deny **/*.key
+deny **/*.pem
+deny **/client_secret*.json
+deny **/*-client-secret.json
+deny **/*token*.json
+deny **/.env
+deny pr/**
+deny dist/**
+deny library.tsv
+deny git-main-ai

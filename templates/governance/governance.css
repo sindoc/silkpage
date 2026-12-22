@@ -71,3 +71,45 @@ audio { width: 100%; max-width: 44rem; margin: var(--space-sm) 0; }
 .prose a { overflow-wrap: anywhere; }
 
 @media (max-width: 46rem) { dl { grid-template-columns: minmax(0, 1fr); } dd { margin-bottom: var(--space-sm); } .list li { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); } }
+
+/* icons: Font Awesome Free solid (CC BY 4.0), drawn in the text colour; see icons/README.md */
+.icon { display: inline-block; inline-size: 1em; block-size: 1em; flex: none; vertical-align: -.125em; margin-inline-end: .45em; background-color: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.icon.alone { margin-inline-end: 0; }
+nav .icon { opacity: .8; }
+h2 > .icon { color: #0f8a74; }   /* a teal dark enough to read on white */
+.i-address-book { --icon: url(/icons/address-book.svg); }
+.i-arrow-up-right-from-square { --icon: url(/icons/arrow-up-right-from-square.svg); }
+.i-arrows-rotate { --icon: url(/icons/arrows-rotate.svg); }
+.i-bars-staggered { --icon: url(/icons/bars-staggered.svg); }
+.i-building { --icon: url(/icons/building.svg); }
+.i-cake-candles { --icon: url(/icons/cake-candles.svg); }
+.i-calendar-days { --icon: url(/icons/calendar-days.svg); }
+.i-calendar-week { --icon: url(/icons/calendar-week.svg); }
+.i-certificate { --icon: url(/icons/certificate.svg); }
+.i-circle-check { --icon: url(/icons/circle-check.svg); }
+.i-clock { --icon: url(/icons/clock.svg); }
+.i-database { --icon: url(/icons/database.svg); }
+.i-download { --icon: url(/icons/download.svg); }
+.i-envelope { --icon: url(/icons/envelope.svg); }
+.i-file-lines { --icon: url(/icons/file-lines.svg); }
+.i-flag { --icon: url(/icons/flag.svg); }
+.i-floppy-disk { --icon: url(/icons/floppy-disk.svg); }
+.i-hourglass-half { --icon: url(/icons/hourglass-half.svg); }
+.i-house { --icon: url(/icons/house.svg); }
+.i-image { --icon: url(/icons/image.svg); }
+.i-inbox { --icon: url(/icons/inbox.svg); }
+.i-layer-group { --icon: url(/icons/layer-group.svg); }
+.i-leaf { --icon: url(/icons/leaf.svg); }
+.i-moon { --icon: url(/icons/moon.svg); }
+.i-paste { --icon: url(/icons/paste.svg); }
+.i-pen-to-square { --icon: url(/icons/pen-to-square.svg); }
+.i-plug { --icon: url(/icons/plug.svg); }
+.i-plus { --icon: url(/icons/plus.svg); }
+.i-rss { --icon: url(/icons/rss.svg); }
+.i-shapes { --icon: url(/icons/shapes.svg); }
+.i-sun { --icon: url(/icons/sun.svg); }
+.i-table-list { --icon: url(/icons/table-list.svg); }
+.i-trash-can { --icon: url(/icons/trash-can.svg); }
+.i-user-group { --icon: url(/icons/user-group.svg); }
+.i-users { --icon: url(/icons/users.svg); }
+.i-xmark { --icon: url(/icons/xmark.svg); }

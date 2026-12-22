@@ -43,11 +43,52 @@
           </header>
         </xsl:if>
         <main>
-          <h1><xsl:value-of select="$title"/></h1>
+          <h1><xsl:for-each select="$hub/nav//entry[@current = 'yes'][1]"><xsl:call-template name="page-icon"/></xsl:for-each><xsl:value-of select="$title"/></h1>
           <xsl:copy-of select="$body"/>
         </main>
       </body>
     </html>
+  </xsl:template>
+
+  <!-- a Font Awesome solid icon, drawn by governance.css; decorative, so hidden from screen readers -->
+  <xsl:template name="icon">
+    <xsl:param name="name"/>
+    <xsl:if test="$name != ''"><span class="icon i-{$name}" aria-hidden="true"></span></xsl:if>
+  </xsl:template>
+
+  <!-- the icon of a page of the hub, by its address -->
+  <xsl:template name="page-icon">
+    <xsl:param name="href" select="@href"/>
+    <xsl:variable name="last" select="substring-before(substring-after(substring($href, 2), '/'), '/')"/>
+    <xsl:variable name="first" select="substring-before(concat(substring($href, 2), '/'), '/')"/>
+    <xsl:variable name="key"><xsl:choose><xsl:when test="$last != ''"><xsl:value-of select="$last"/></xsl:when><xsl:otherwise><xsl:value-of select="$first"/></xsl:otherwise></xsl:choose></xsl:variable>
+    <xsl:call-template name="icon">
+      <xsl:with-param name="name">
+        <xsl:choose>
+          <xsl:when test="$href = '/'">house</xsl:when>
+          <xsl:when test="$key = 'people'">users</xsl:when>
+          <xsl:when test="$key = 'everyone'">address-book</xsl:when>
+          <xsl:when test="$key = 'collibra'">building</xsl:when>
+          <xsl:when test="$key = 'others'">user-group</xsl:when>
+          <xsl:when test="$key = 'dataset'">database</xsl:when>
+          <xsl:when test="$key = 'time'">clock</xsl:when>
+          <xsl:when test="$key = 'week'">calendar-week</xsl:when>
+          <xsl:when test="$key = 'season'">leaf</xsl:when>
+          <xsl:when test="$key = 'occasions'">calendar-days</xsl:when>
+          <xsl:when test="$key = 'birthdays'">cake-candles</xsl:when>
+          <xsl:when test="$key = 'cycles'">arrows-rotate</xsl:when>
+          <xsl:when test="$key = 'entities'">shapes</xsl:when>
+          <xsl:when test="$key = 'sources'">plug</xsl:when>
+          <xsl:when test="$key = 'done'">circle-check</xsl:when>
+          <xsl:when test="$key = 'inbox'">inbox</xsl:when>
+          <xsl:when test="$key = 'documents'">file-lines</xsl:when>
+          <xsl:when test="$key = 'feeds'">rss</xsl:when>
+          <xsl:when test="$key = 'kafka'">bars-staggered</xsl:when>
+          <xsl:when test="$key = 'messages'">envelope</xsl:when>
+          <xsl:when test="$key = 'certificates'">certificate</xsl:when>
+        </xsl:choose>
+      </xsl:with-param>
+    </xsl:call-template>
   </xsl:template>
 
   <xsl:template name="entry">
@@ -56,7 +97,7 @@
         <xsl:when test="@current = 'yes'"><xsl:attribute name="aria-current">page</xsl:attribute></xsl:when>
         <xsl:when test="@current"><xsl:attribute name="class">above</xsl:attribute></xsl:when>
       </xsl:choose>
-      <xsl:value-of select="@title"/><xsl:if test="@count &gt; 0"> (<xsl:value-of select="@count"/>)</xsl:if>
+      <xsl:call-template name="page-icon"/><xsl:value-of select="@title"/><xsl:if test="@count &gt; 0"> (<xsl:value-of select="@count"/>)</xsl:if>
     </a>
   </xsl:template>
 

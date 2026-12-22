@@ -124,7 +124,7 @@
         <xsl:apply-templates select="person" mode="golden"/>
         <xsl:if test="possible">
           <section aria-labelledby="possible">
-            <h2 id="possible">Could be the same person</h2>
+            <h2 id="possible"><xsl:call-template name="icon"><xsl:with-param name="name">user-group</xsl:with-param></xsl:call-template>Could be the same person</h2>
             <ul class="list">
               <xsl:for-each select="possible">
                 <li>
@@ -161,7 +161,7 @@
           </section>
         </xsl:for-each>
         <section aria-labelledby="topic">
-          <h2 id="topic">Make it a topic</h2>
+          <h2 id="topic"><xsl:call-template name="icon"><xsl:with-param name="name">plus</xsl:with-param></xsl:call-template>Make it a topic</h2>
           <xsl:call-template name="make-topic">
             <xsl:with-param name="title" select="concat('Contact ', person/@name)"/>
             <xsl:with-param name="stream">People</xsl:with-param>
@@ -186,9 +186,9 @@
           <div class="portrait-help">
             <p>To give <xsl:value-of select="@name"/> a picture, copy one (on LinkedIn: right-click their photo, <em>Copy Image</em>) and press <kbd>⌘V</kbd> here, or drop it on the square.</p>
             <p class="portrait-actions">
-              <xsl:if test="@url"><a href="{@url}" rel="noreferrer" target="_blank" data-person="{@id}" data-name="{@name}">Open LinkedIn</a></xsl:if>
-              <label class="file-button">Choose a file<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden="hidden"/></label>
-              <button type="button" class="quiet remove-picture"><xsl:if test="not(@picture)"><xsl:attribute name="hidden">hidden</xsl:attribute></xsl:if>Remove the picture</button>
+              <xsl:if test="@url"><a href="{@url}" rel="noreferrer" target="_blank" data-person="{@id}" data-name="{@name}"><xsl:call-template name="icon"><xsl:with-param name="name">arrow-up-right-from-square</xsl:with-param></xsl:call-template>Open LinkedIn</a></xsl:if>
+              <label class="file-button"><xsl:call-template name="icon"><xsl:with-param name="name">image</xsl:with-param></xsl:call-template>Choose a file<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden="hidden"/></label>
+              <button type="button" class="quiet remove-picture"><xsl:if test="not(@picture)"><xsl:attribute name="hidden">hidden</xsl:attribute></xsl:if><xsl:call-template name="icon"><xsl:with-param name="name">trash-can</xsl:with-param></xsl:call-template>Remove the picture</button>
             </p>
           </div>
         </div>
@@ -198,7 +198,7 @@
         <ul class="notice"><xsl:for-each select="issue"><li><xsl:value-of select="."/></li></xsl:for-each></ul>
       </xsl:if>
       <section aria-labelledby="reach">
-        <h2 id="reach">Contact details</h2>
+        <h2 id="reach"><xsl:call-template name="icon"><xsl:with-param name="name">address-book</xsl:with-param></xsl:call-template>Contact details</h2>
         <address><dl>
           <xsl:for-each select="phone"><xsl:if test="position() = 1"><dt>Phone</dt></xsl:if><dd><xsl:call-template name="phone"/><xsl:call-template name="origin"/></dd></xsl:for-each>
           <xsl:for-each select="email"><xsl:if test="position() = 1"><dt>Email</dt></xsl:if><dd><xsl:call-template name="email"/><xsl:call-template name="origin"/></dd></xsl:for-each>
@@ -210,7 +210,7 @@
       </section>
       <xsl:if test="@birthday or group or note">
         <section aria-labelledby="about">
-          <h2 id="about">About</h2>
+          <h2 id="about"><xsl:call-template name="icon"><xsl:with-param name="name">file-lines</xsl:with-param></xsl:call-template>About</h2>
           <dl>
             <xsl:if test="@birthday"><dt>Birthday</dt><dd><time itemprop="birthDate" datetime="{@birthday}"><xsl:value-of select="@birthday"/></time></dd></xsl:if>
             <xsl:if test="group"><dt>Groups</dt><dd><xsl:for-each select="group"><xsl:if test="position() &gt; 1">, </xsl:if><xsl:value-of select="."/></xsl:for-each></dd></xsl:if>
@@ -220,7 +220,7 @@
       </xsl:if>
       <xsl:if test="@connected">
         <section aria-labelledby="relation">
-          <h2 id="relation">You and <xsl:value-of select="@name"/></h2>
+          <h2 id="relation"><xsl:call-template name="icon"><xsl:with-param name="name">users</xsl:with-param></xsl:call-template>You and <xsl:value-of select="@name"/></h2>
           <dl>
             <dt>Connected</dt><dd><time datetime="{@connected}"><xsl:value-of select="@connected"/></time><xsl:if test="activity/@invited">, invited <xsl:value-of select="activity/@invited"/></xsl:if></dd>
             <xsl:for-each select="activity[@last]"><dt>Messages</dt><dd><xsl:value-of select="@sent"/> sent, <xsl:value-of select="@received"/> received, last on <time datetime="{@last}"><xsl:value-of select="@last"/></time></dd></xsl:for-each>
@@ -229,7 +229,7 @@
         </section>
       </xsl:if>
       <section aria-labelledby="records" class="records">
-        <h2 id="records">Source records</h2>
+        <h2 id="records"><xsl:call-template name="icon"><xsl:with-param name="name">database</xsl:with-param></xsl:call-template>Source records</h2>
         <div class="scroll"><table>
           <thead><tr><th scope="col">Source</th><th scope="col">Name there</th><th scope="col">Work there</th><th scope="col">Why it belongs here</th></tr></thead>
           <tbody>
@@ -408,12 +408,12 @@
     <xsl:for-each select="source[@at]"><p class="side"><xsl:value-of select="."/> imported <xsl:call-template name="time"><xsl:with-param name="t" select="@at"/></xsl:call-template></p></xsl:for-each>
     <xsl:if test="issue">
       <section aria-labelledby="look">
-        <h2 id="look">To look at</h2>
+        <h2 id="look"><xsl:call-template name="icon"><xsl:with-param name="name">hourglass-half</xsl:with-param></xsl:call-template>To look at</h2>
         <ul><xsl:for-each select="issue"><li><a href="/people/?issue={@code}"><xsl:value-of select="."/></a>: <xsl:value-of select="@n"/></li></xsl:for-each></ul>
       </section>
     </xsl:if>
     <section aria-labelledby="complete">
-      <h2 id="complete">How complete it is</h2>
+      <h2 id="complete"><xsl:call-template name="icon"><xsl:with-param name="name">circle-check</xsl:with-param></xsl:call-template>How complete it is</h2>
       <div class="scroll"><table>
         <thead><tr><th scope="col">Detail</th><th scope="col" class="number">People</th><th scope="col" class="number">Share</th><th scope="col"><span class="source">of everyone</span></th></tr></thead>
         <tbody><xsl:for-each select="field"><tr><th scope="row"><xsl:value-of select="."/></th><td class="number"><xsl:value-of select="@n"/></td><td class="number"><xsl:value-of select="@percent"/>%</td><td><meter min="0" max="100" value="{@percent}"><xsl:value-of select="@percent"/>%</meter></td></tr></xsl:for-each></tbody>
@@ -421,7 +421,7 @@
     </section>
     <xsl:if test="joined">
       <section aria-labelledby="joined">
-        <h2 id="joined">What joined the records</h2>
+        <h2 id="joined"><xsl:call-template name="icon"><xsl:with-param name="name">user-group</xsl:with-param></xsl:call-template>What joined the records</h2>
         <div class="scroll"><table>
           <thead><tr><th scope="col">Reason</th><th scope="col">Strength</th><th scope="col" class="number">Records</th></tr></thead>
           <tbody><xsl:for-each select="joined"><tr><th scope="row"><xsl:value-of select="."/></th><td><xsl:value-of select="@strength"/></td><td class="number"><xsl:value-of select="@n"/></td></tr></xsl:for-each></tbody>

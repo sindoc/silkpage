@@ -46,6 +46,13 @@ DocBook resources under `tools/docbook-xsl/`:
 - Embedded image assets used by the stylesheets.
 - WebHelp submodule content with its own license pointer.
 
+Icons under `templates/governance/icons/`:
+
+- 36 solid icons from Font Awesome Free 7.3.1, by Fonticons, Inc.
+  (https://fontawesome.com), under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Unchanged; each SVG keeps its
+  attribution comment. See `templates/governance/icons/README.md`.
+
 ## Actions Required Before Commercial Release
 
 - Decide which of the above artifacts are shipped in the product versus used
