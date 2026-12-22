@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="time-birthdays">
+  <head>
+    <title>Birthdays</title>
+    <summary>The people in your life, each by the date they remember: add, rename, change or forget one.</summary>
+  </head>
+  <?hub time birthdays?>
+</webpage>

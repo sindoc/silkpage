@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" xmlns:xlink="http://www.w3.org/1999/xlink" id="time-entities">
+  <head>
+    <title>Time entities</title>
+    <summary>A day, a week or a season is a thing with a name, a page and topics of its own.</summary>
+  </head>
+  <db:section>
+    <db:title>The entities</db:title>
+    <db:informaltable>
+      <db:thead><db:row><db:entry>Entity</db:entry><db:entry>What it is</db:entry><db:entry>Its name in singine</db:entry><db:entry>Holds topics</db:entry></db:row></db:thead>
+      <db:tbody>
+        <db:row><db:entry><db:link xlink:href="/time/">Year</db:link></db:entry><db:entry>One turn of the circle, from Nowruz to Nowruz.</db:entry><db:entry><db:literal>singine:time/year/1405</db:literal></db:entry><db:entry>Through its days, weeks and seasons</db:entry></db:row>
+        <db:row><db:entry><db:link xlink:href="/time/season/">Season</db:link></db:entry><db:entry>A quarter of the Jalali year. Each one starts at an equinox or a solstice, give or take a day.</db:entry><db:entry><db:literal>singine:time/season/1405-4</db:literal></db:entry><db:entry>Yes</db:entry></db:row>
+        <db:row><db:entry>Month</db:entry><db:entry>Twelve in each calendar, about ten days apart. Both are rings on the year's circle.</db:entry><db:entry>None yet</db:entry><db:entry>No</db:entry></db:row>
+        <db:row><db:entry><db:link xlink:href="/time/week/">Week</db:link></db:entry><db:entry>Saturday to Friday, named by its Saturday. Week 1 has Nowruz in it.</db:entry><db:entry><db:literal>singine:time/week/2026-12-19</db:literal></db:entry><db:entry>Yes</db:entry></db:row>
+        <db:row><db:entry><db:link xlink:href="/time/day/">Day</db:link></db:entry><db:entry>One day with a date in each calendar.</db:entry><db:entry><db:literal>singine:time/day/2026-12-21</db:literal></db:entry><db:entry>Yes</db:entry></db:row>
+        <db:row><db:entry><db:link xlink:href="/time/cycles/">Cycle</db:link></db:entry><db:entry>Something that comes back: every week, every year, or by its own rule.</db:entry><db:entry>None: it belongs to a topic or an event</db:entry><db:entry>No</db:entry></db:row>
+      </db:tbody>
+    </db:informaltable>
+  </db:section>
+  <db:section>
+    <db:title>Where things are kept</db:title>
+    <db:para>A topic's dates are in the topic's own document. Routines and appointments come from your calendar and stay a copy of it: change them there, export the calendar as .ics, and read it again with <db:command>singine calendar import FILE.ics</db:command>.</db:para>
+    <db:para>A topic that returns every year follows the calendar you choose: Yalda night keeps its Jalali date, a birthday may keep its Gregorian one.</db:para>
+  </db:section>
+</webpage>

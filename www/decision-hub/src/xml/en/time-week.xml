@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="time-week">
+  <head>
+    <title>This week</title>
+    <summary>What is in your week, from Saturday to Friday, in both calendars.</summary>
+  </head>
+  <?hub time week?>
+</webpage>

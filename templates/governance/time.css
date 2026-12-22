@@ -1,0 +1,170 @@
+/* time: the pages of time.xsl, on top of governance.css. Seasons s1 to s4; streams c1 to c8, c0 has no colour. */
+main:has(.circle, .week, .season-weeks), body:has(.circle, .week, .season-weeks) header nav { max-width: 90rem; }
+.s1 { --season: var(--lutino-mint); } .s2 { --season: #ffe58a; } .s3 { --season: #ffc3a6; } .s4 { --season: var(--lutino-lavender); }
+.c0 { --stream: #9a9793; } .c1 { --stream: #257de0; } .c2 { --stream: #f47230; } .c3 { --stream: #00b894; } .c4 { --stream: #f2a600; }
+.c5 { --stream: #ee7fac; } .c6 { --stream: #008a17; } .c7 { --stream: #6a4ce2; } .c8 { --stream: #ec4647; }
+[lang=fa] { font-family: Vazirmatn, "Geeza Pro", Tahoma, sans-serif; }
+
+.circle { display: grid; grid-template-columns: minmax(0, 46rem) minmax(18rem, 1fr); gap: var(--space-xl); align-items: start; }
+.circle h2:first-child { margin-top: 0; }
+.wheel { display: block; width: 100%; height: auto; }
+.wheel text { text-anchor: middle; font-size: 15px; fill: var(--color-text); }
+.wheel .fa { font-family: Vazirmatn, "Geeza Pro", Tahoma, sans-serif; font-size: 17px; }
+.wheel .small { font-size: 12.5px; }
+.wheel .big { font-size: 27px; font-weight: 700; }
+.wheel circle { fill: none; }
+.wedge, .track { stroke: var(--season); } .wedge { opacity: .4; }
+.jalali { stroke: var(--lutino-stone); } .gregorian { stroke: var(--lutino-stone-tint); }
+.wheel .hub { fill: var(--lutino-white); }
+.edge { stroke: var(--lutino-white); stroke-width: 3; }
+.wheel a { text-decoration: none; }
+.carriage rect { fill: var(--season); stroke: transparent; stroke-width: 2; }
+.carriage text { font-size: 13px; }
+.carriage.past rect { fill: var(--lutino-stone-tint); } .carriage.past text { fill: #686562; }
+.carriage.now rect { fill: var(--lutino-black); } .carriage.now text { fill: var(--lutino-white); font-weight: 700; }
+.carriage:hover rect, .carriage:focus-visible rect { stroke: var(--lutino-black); }
+.wheel .topics { fill: var(--lutino-coral-dark); }
+.wheel .carriage .count { fill: var(--lutino-white); font-size: 12px; font-weight: 700; }
+.wheel .season text { font-size: 18px; } .wheel .season .small { font-size: 13px; }
+.wheel .season.now text { font-weight: 700; }
+.wheel .season:hover text, .wheel .today:hover text { text-decoration: underline; }
+.station { fill: var(--lutino-white); stroke: var(--lutino-black); stroke-width: 1.5; }
+.train { fill: var(--lutino-coral-dark); } .train .window { fill: var(--lutino-white); }
+
+.stops { list-style: none; margin: 0; padding: 0; border-top: var(--border-thin); }
+.stops li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--space-sm); padding: .35rem 0; border-bottom: var(--border-thin); overflow-wrap: anywhere; }
+.stops .when { display: flex; justify-content: space-between; color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; padding-right: var(--space-sm); }
+.stops .when:hover { text-decoration: underline; }
+.stops .topic { font-weight: 700; } .stops .side { font-weight: 400; } .stops .side::before { content: ' · '; }
+.side { color: #686562; }
+.put { align-items: end; }
+.put label { display: grid; gap: var(--space-xs); font-size: .9rem; flex: 0 1 auto; min-width: 0; }
+.put select, .put input, .circle form input { font: inherit; padding: .4rem .6rem; border: 1px solid var(--lutino-grey); border-radius: var(--radius-sm); background: var(--lutino-white); max-width: 100%; min-width: 0; }
+.circle form { align-items: center; } .circle .put { display: grid; }
+.circle .put button { justify-self: start; }
+
+.here { list-style: none; margin: 0; padding: 0; }
+.here li { border-left: 3px solid var(--lutino-coral-dark); padding: .1rem 0 .1rem .5rem; margin: .3rem 0; overflow-wrap: anywhere; }
+.here form { display: inline; margin: 0; }
+.here button { border: 0; padding: 0 .45rem; line-height: 1.5; background: none; color: #686562; }
+.here button:hover { color: var(--lutino-coral-dark); background: var(--lutino-coral-tint-s); }
+.finished { text-decoration: line-through; color: inherit; }
+.whole { margin: var(--space-md) 0 0; }
+.stop { font-weight: 700; }
+.dates { display: flex; justify-content: space-between; gap: var(--space-sm); font-weight: 400; }
+
+.week { table-layout: fixed; min-width: 62rem; font-size: .84rem; line-height: 1.3; }
+.week.days-1 { min-width: 0; max-width: 34rem; }
+.week th, .week td { padding: 0 3px; border: 0; }
+.week thead a { display: block; color: inherit; text-decoration: none; padding: .4rem .5rem; border-top: 5px solid var(--season); background: var(--lutino-stone-tint); }
+.week thead a:hover { text-decoration: underline; }
+.week thead b { font-size: 1.25rem; }
+.week thead .past { opacity: .7; }
+.week thead .now a { background: var(--lutino-black); color: var(--lutino-white); }
+.week .gutter { width: 3.4rem; }
+.week .gutter text { text-anchor: end; font-size: 12px; font-weight: 400; fill: #686562; }
+.week .notes td { padding: .4rem 3px; } .week .notes p { margin: 0 0 .2rem; }
+.away { position: absolute; clip-path: inset(50%); }
+.week svg { display: block; }
+.week .event { overflow: visible; }
+.hours .line { stroke: var(--lutino-metal); }
+.hours .clock { stroke: var(--lutino-coral-dark); stroke-width: 2; }
+.event .fill { fill: var(--lutino-white); stroke: var(--stream); stroke-opacity: .5; }
+.event div { padding: .25rem .4rem .1rem .65rem; height: 100%; overflow: hidden; overflow-wrap: anywhere; }
+.event .short { white-space: nowrap; text-overflow: ellipsis; }
+.event.free { opacity: .6; }
+.bar { fill: var(--stream); }
+.streams { width: auto; min-width: min(34rem, 100%); }
+.streams th { font-weight: 400; } .streams th, .streams td { border: 0; padding: .2rem var(--space-md) .2rem 0; vertical-align: middle; }
+.streams td:last-child { width: 16rem; } .stream { font-weight: 400; white-space: nowrap; }
+
+.season-weeks { table-layout: fixed; min-width: 56rem; font-size: .88rem; line-height: 1.35; }
+.season-weeks th:first-child { width: 7rem; }
+.season-weeks th, .season-weeks td { padding: .35rem .5rem; border: 1px solid var(--lutino-metal); }
+.season-weeks thead th { border-width: 0 0 4px; border-color: var(--season); }
+.season-weeks tbody tr { height: 4rem; }
+.season-weeks p { margin: .2rem 0 0; }
+.season-weeks a.dates { color: inherit; text-decoration: none; } .season-weeks a.dates:hover { text-decoration: underline; }
+.season-weeks .new { font-weight: 700; background: var(--season); padding: 0 .3rem; }
+.season-weeks .past { background: var(--lutino-stone-tint); } .season-weeks tr.past { background: none; }
+.season-weeks .outside { opacity: .55; }
+.season-weeks td.now { outline: 3px solid var(--lutino-black); outline-offset: -3px; }
+.turns { grid-template-columns: 17rem minmax(0, 1fr); }
+
+@media (max-width: 64rem) { .circle { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 40rem) { .turns { grid-template-columns: minmax(0, 1fr); } .wheel text { font-size: 18px; } .wheel .fa { font-size: 20px; } .wheel .small { display: none; } .wheel .big { font-size: 30px; } .wheel .season text { font-size: 24px; } .wheel .carriage text { font-size: 16px; } .wheel .carriage .count { font-size: 14px; } }
+.stream ~ td:last-child { white-space: nowrap; }
+
+.plan { display: block; max-width: 44rem; } .plan p { margin: 0 0 var(--space-md); } .plan label { display: block; }
+.plan select { width: 100%; font: inherit; padding: .4rem .6rem; border: 1px solid var(--lutino-grey); border-radius: var(--radius-sm); background: var(--lutino-white); }
+.changes { list-style: none; padding: 0; } .changes li { margin: 0 0 var(--space-sm); } .changes form { display: inline; margin: 0 0 0 var(--space-sm); }
+
+/* occasions: birthdays coral, Iran's Jalali days blue, another country's holidays amber, Hijri days green */
+.birthday { --kind: var(--lutino-coral-dark); } .iran { --kind: #257de0; } .hijri { --kind: #008a17; } .country { --kind: #d18f00; }
+.lane { stroke: #f3f1ee; } .lane.people { stroke: #fbe9e4; }
+.edge.faint { stroke: #ffffff; stroke-width: 1.5; opacity: .8; }
+.year-track { stroke: var(--lutino-stone-tint); } .year-track.now { stroke: var(--lutino-black); }
+.arc.Ramadan { stroke: #008a17; opacity: .75; } .arc.Muharram { stroke: #3d3a37; opacity: .7; }
+.wheel .mark { fill: var(--lutino-white); stroke: #008a17; stroke-width: 1.5; }
+.wheel .ring-year { font-size: 10.5px; text-anchor: end; fill: #686562; } .wheel .ring-year.now { font-weight: 700; fill: var(--color-text); }
+.dot.birthday circle { fill: var(--kind); stroke: var(--lutino-white); stroke-width: 1.5; }
+.wheel .dot.birthday text { fill: var(--lutino-white); font-size: 12px; font-weight: 700; }
+rect.dot { fill: var(--lutino-white); stroke: var(--kind); stroke-width: 2; } rect.dot.holiday-yes { fill: var(--kind); }
+.needle { stroke: var(--lutino-coral-dark); stroke-width: 2.5; stroke-linecap: round; }
+.wheel .big2 { font-size: 22px; font-weight: 700; } .wheel .hijri-text { fill: #008a17; }
+.legend { list-style: none; padding: 0; margin: var(--space-sm) 0 0; font-size: .9rem; color: #686562; }
+.legend li { margin: .25rem 0; }
+.key { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--kind); margin-right: .4rem; vertical-align: baseline; }
+.key.ramadan { border-radius: 2px; background: #008a17; opacity: .75; } .key.muharram { border-radius: 2px; background: #3d3a37; opacity: .7; margin-left: .2rem; }
+.holiday { font-size: .8rem; font-weight: 700; color: var(--lutino-coral-dark); text-transform: uppercase; letter-spacing: .03em; }
+.occasions-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.occasions-table td, .occasions-table th { padding: .3rem .5rem; border-bottom: var(--border-thin); text-align: left; vertical-align: top; }
+.occasions-table .month-row th { padding-top: var(--space-md); font-size: 1.05rem; border-bottom: 2px solid var(--lutino-black); }
+.occasions-table tr.birthday td:nth-child(4) { font-weight: 700; }
+.occasions-table .num { text-align: right; white-space: nowrap; color: #686562; }
+
+/* birthdays: one row each, the fields editable in place */
+.birthday-add label { display: inline-flex; flex-direction: column; gap: .2rem; }
+.birthday-list { border-top: var(--border-thin); }
+.birthday-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem var(--space-sm); align-items: center; padding: .5rem 0; border-bottom: var(--border-thin); }
+.birthday-edit { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: 0; }
+.birthday-edit input { width: 11rem; max-width: 100%; }
+.birthday-edit input[name=birthday] { font-weight: 700; }
+.birthday-row .next { grid-column: 1; font-size: .9rem; }
+.birthday-forget { grid-column: 2; grid-row: 1; margin: 0; }
+.birthday-forget .quiet { background: none; border: none; color: #686562; text-decoration: underline; cursor: pointer; padding: .2rem; }
+.birthday-forget .quiet:hover { color: var(--lutino-coral-dark); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 40rem) { .birthday-edit input { width: 100%; } .birthday-edit label { flex: 1 1 100%; } }
+
+/* the year on three discs (time.js) */
+.discs { margin-top: var(--space-xl); }
+.discs-controls { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); align-items: center; margin: var(--space-sm) 0; }
+.discs-modes { display: inline-flex; border: var(--border-thin); border-radius: 6px; overflow: hidden; }
+.discs-modes button { border: 0; border-radius: 0; background: none; padding: .35rem .9rem; cursor: pointer; }
+.discs-modes button[aria-pressed=true] { background: var(--lutino-black); color: var(--lutino-white); }
+.discs-twist { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-size: .9rem; color: #686562; }
+.discs-twist input { width: 12rem; max-width: 100%; }
+.discs-view { display: block; width: 100%; max-width: 62rem; height: auto; margin: 0 auto; touch-action: none; cursor: grab; user-select: none; }
+.discs-view:active { cursor: grabbing; }
+.discs-view:focus-visible { outline: 2px solid var(--lutino-coral-dark); outline-offset: 4px; }
+.discs-view text { text-anchor: middle; fill: var(--color-text); pointer-events: none; }
+.discs-view .fa { font-family: Vazirmatn, "Geeza Pro", Tahoma, sans-serif; }
+.disc .base { fill: #ffffff; stroke: var(--lutino-stone); stroke-width: 1; }
+.disc-gregorian .band.even { fill: #e6e3df; } .disc-gregorian .band.odd { fill: #f1efec; }
+.disc-jalali .band.even { fill: #cfe3fb; } .disc-jalali .band.odd { fill: #e4effd; }
+.disc-hijri .band.even { fill: #cdebd3; } .disc-hijri .band.odd { fill: #e2f4e5; }
+.disc .band { stroke: #ffffff; stroke-width: 1.2; cursor: pointer; fill-opacity: .93; }
+.disc .band:hover, .disc .band.chosen { fill-opacity: 1; stroke: var(--lutino-black); stroke-width: 1.5; }
+.disc-name { font-weight: 700; fill: #686562 !important; letter-spacing: .02em; }
+.discs-view .mark { stroke: #ffffff; stroke-width: 1; }
+.mark.birthday { fill: var(--lutino-coral-dark); } .mark.iran { fill: #257de0; } .mark.hijri { fill: #008a17; } .mark.country { fill: #d18f00; }
+.mark.holiday-no:not(.birthday) { fill: #ffffff; stroke-width: 1.6; }
+.mark.iran.holiday-no { stroke: #257de0; } .mark.hijri.holiday-no { stroke: #008a17; } .mark.country.holiday-no { stroke: #d18f00; }
+.thread { fill: none; stroke: #9a9793; stroke-width: .8; stroke-dasharray: 3 3; opacity: .7; }
+.span { fill: none; stroke: var(--lutino-coral-dark); stroke-width: 2.5; stroke-linejoin: round; }
+.edge { fill: none; stroke: var(--lutino-coral-dark); stroke-width: 1.5; }
+.today-thread { fill: none; stroke: var(--lutino-black); stroke-width: 2; }
+.today-dot { fill: var(--lutino-black); stroke: #ffffff; stroke-width: 1.5; }
+.centre .small { font-size: 13px; fill: #686562; } .centre .big { font-size: 24px; font-weight: 700; } .centre .hijri { fill: #008a17; font-size: 18px; }
+.discs-readout { min-height: 1.6em; text-align: center; }

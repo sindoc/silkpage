@@ -46,7 +46,7 @@
         <ul class="list">
           <xsl:for-each select="person">
             <li>
-              <div><a class="name" href="/people/{@id}/"><xsl:value-of select="@name"/></a><p><xsl:call-template name="work"/></p></div>
+              <div class="pictured-person"><xsl:call-template name="face"/><div><a class="name" href="/people/{@id}/"><xsl:value-of select="@name"/></a><p><xsl:call-template name="work"/></p></div></div>
               <p class="side">
                 <xsl:choose>
                   <xsl:when test="@email and @phone">Email and phone</xsl:when>
@@ -97,6 +97,18 @@
     <xsl:if test="@since">, connected since <xsl:value-of select="@since"/></xsl:if>
     <xsl:if test="@until">, connected until <xsl:value-of select="@until"/></xsl:if>
     <xsl:if test="@issue">: <xsl:value-of select="@issuename"/></xsl:if>
+  </xsl:template>
+
+
+  <!-- a person's face: their picture if you gave one, else their initials; people.js lets you paste one -->
+  <xsl:template name="face">
+    <xsl:param name="size" select="32"/>
+    <span class="face" data-person="{@id}" data-name="{@name}" xmlns="">
+      <xsl:choose>
+        <xsl:when test="@picture"><img src="/people/{@id}/picture?v={@picture}" alt="" loading="lazy" width="{$size}" height="{$size}"/></xsl:when>
+        <xsl:otherwise><span class="initials" aria-hidden="true"><xsl:value-of select="concat(substring(@name, 1, 1), substring(substring-after(@name, ' '), 1, 1))"/></span></xsl:otherwise>
+      </xsl:choose>
+    </span>
   </xsl:template>
 
   <xsl:template name="work">
@@ -168,6 +180,19 @@
     <article class="person" itemscope="itemscope">
       <xsl:call-template name="itemtype"/>
       <meta itemprop="name" content="{@name}"/>
+      <xsl:if test="$hub">
+        <div class="portrait" data-person="{@id}" data-name="{@name}">
+          <xsl:call-template name="face"><xsl:with-param name="size" select="160"/></xsl:call-template>
+          <div class="portrait-help">
+            <p>To give <xsl:value-of select="@name"/> a picture, copy one (on LinkedIn: right-click their photo, <em>Copy Image</em>) and press <kbd>⌘V</kbd> here, or drop it on the square.</p>
+            <p class="portrait-actions">
+              <xsl:if test="@url"><a href="{@url}" rel="noreferrer" target="_blank" data-person="{@id}" data-name="{@name}">Open LinkedIn</a></xsl:if>
+              <label class="file-button">Choose a file<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden="hidden"/></label>
+              <button type="button" class="quiet remove-picture"><xsl:if test="not(@picture)"><xsl:attribute name="hidden">hidden</xsl:attribute></xsl:if>Remove the picture</button>
+            </p>
+          </div>
+        </div>
+      </xsl:if>
       <p class="lead"><xsl:call-template name="work-data"/><xsl:if test="@nickname"> (called <span itemprop="alternateName"><xsl:value-of select="@nickname"/></span>)</xsl:if></p>
       <xsl:if test="issue">
         <ul class="notice"><xsl:for-each select="issue"><li><xsl:value-of select="."/></li></xsl:for-each></ul>
@@ -338,10 +363,10 @@
                 <xsl:call-template name="itemtype"/>
                 <th scope="row">
                   <xsl:choose>
-                    <xsl:when test="$hub"><a href="/people/{@id}/" itemprop="name"><xsl:value-of select="@name"/></a></xsl:when>
+                    <xsl:when test="$hub"><xsl:call-template name="face"/><a href="/people/{@id}/" itemprop="name"><xsl:value-of select="@name"/></a></xsl:when>
                     <xsl:otherwise><span itemprop="name"><xsl:value-of select="@name"/></span></xsl:otherwise>
                   </xsl:choose>
-                  <xsl:if test="@url"><xsl:text> </xsl:text><a class="source" href="{@url}" itemprop="sameAs" rel="noreferrer" aria-label="{@name} on LinkedIn">in</a></xsl:if>
+                  <xsl:if test="@url"><xsl:text> </xsl:text><a class="source" href="{@url}" itemprop="sameAs" rel="noreferrer" target="_blank" data-person="{@id}" data-name="{@name}" aria-label="{@name} on LinkedIn">in</a></xsl:if>
                 </th>
                 <td class="connected"><xsl:if test="@connected"><time datetime="{@connected}"><xsl:value-of select="@connected"/></time></xsl:if></td>
                 <td>

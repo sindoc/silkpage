@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="time-occasions">
+  <head>
+    <title>Occasions</title>
+    <summary>Birthdays, and the days Iran observes by the Jalali and the Hijri calendar, on one circle.</summary>
+  </head>
+  <?hub time occasions?>
+</webpage>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webpage xmlns:db="http://docbook.org/ns/docbook" id="time">
+  <head>
+    <title>Time</title>
+    <summary>The year is a circular track, and the train is today. Each carriage is a week; open one to see what is in it.</summary>
+  </head>
+  <?hub time?>
+</webpage>
